@@ -1,8 +1,8 @@
 import { BGZipService } from 'components/Analysis/BgZipService';
 
 describe('BGZipService with real .gz and .gzi files', () => {
-  const dataUrl = `${Cypress.env('FIXTURE_BASE')}/bgzip/test_gzipped_data.tsv.gz`;
-  const indexUrl = `${Cypress.env('FIXTURE_BASE')}/bgzip/test_gzipped_data.tsv.gz.gzi`;
+  const dataUrl = `${Cypress.expose('FIXTURE_BASE')}/bgzip/test_gzipped_data.tsv.gz`;
+  const indexUrl = `${Cypress.expose('FIXTURE_BASE')}/bgzip/test_gzipped_data.tsv.gz.gzi`;
 
   it('initializes and reads a page of TSV from real BGZF file', () => {
     cy.then(async () => {

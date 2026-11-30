@@ -22,7 +22,7 @@ describe('TSV table loaders', () => {
   ].forEach(({ label, suffix, compressed }) => {
     it(`renders ${label} without requesting a BGZF index`, () => {
       const accession = 'MGYG000000001';
-      const tsvUrl = `${Cypress.env(
+      const tsvUrl = `${Cypress.expose(
         'FIXTURE_BASE'
       )}/plain-tsv-table.tsv${suffix}`;
 
@@ -101,7 +101,7 @@ describe('TSV table loaders', () => {
 
   it('applies curated KEGG module headers to an assembly analysis', () => {
     const accession = 'MGYA00000002';
-    const tsvUrl = `${Cypress.env(
+    const tsvUrl = `${Cypress.expose(
       'FIXTURE_BASE'
     )}/plain-tsv-table.tsv?assembly`;
 

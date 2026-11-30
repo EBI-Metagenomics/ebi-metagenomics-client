@@ -19,7 +19,7 @@ import './commands.js';
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
 
-import '@cypress/code-coverage/support.js';
+import '@cypress/code-coverage/support';
 require('cypress-terminal-report/src/installLogsCollector')()
 Cypress.on('test:before:run', () => {
   Cypress.automation('remote:debugger:protocol', {
