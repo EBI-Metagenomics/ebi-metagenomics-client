@@ -13,11 +13,11 @@ import L from 'leaflet';
 
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
-import axios from 'axios';
 import Results from 'pages/Branchwater/Results';
 import Loading from 'components/UI/Loading';
 import LoadingDots from 'components/UI/LoadingDots';
 import config from 'utils/config';
+import useBranchwaterSearch from 'hooks/useBranchwaterSearch';
 import useBranchwaterResults, {
   type BranchwaterFilters,
 } from 'components/Branchwater/common/useBranchwaterResults';
@@ -28,7 +28,6 @@ import {
   getContainmentHistogram,
   getCountryColor,
   getScatterData,
-  processBranchwaterResults,
 } from 'utils/branchwater';
 import { getPrefixedBranchwaterConfig } from 'components/Branchwater/common/queryParamConfig';
 import InfoBanner from 'components/UI/InfoBanner';
@@ -70,11 +69,15 @@ const Branchwater = () => {
   const [signatures, setSignatures] = useState<Record<string, string>>({});
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [, setSignatureErrors] = useState<Record<string, string>>({});
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isTableVisible, setIsTableVisible] = useState<boolean>(false);
-
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
+  const {
+    results: searchResults,
+    isLoading,
+    error: searchError,
+    status: searchStatus,
+    search,
+    reset: resetSearch,
+  } = useBranchwaterSearch();
   const [signatureValidationError, setSignatureValidationError] = useState<
     string | null
   >(null);
@@ -229,8 +232,7 @@ const Branchwater = () => {
     const changedFiles = (): void => {
       setSignatures({});
       setSignatureErrors({});
-      setSearchResults([]);
-      setSearchError(null);
+      resetSearch();
       setSignatureValidationError(null);
       setSelectedFileName(null);
     };
@@ -249,7 +251,7 @@ const Branchwater = () => {
         sourmashElement.removeEventListener('change', changedFiles);
       }
     };
-  }, []);
+  }, [resetSearch]);
 
   const handleSearchClick = (
     event: React.MouseEvent<HTMLButtonElement>
@@ -264,36 +266,14 @@ const Branchwater = () => {
       }
 
       setSignatureValidationError(null);
-      sourmash.current?.clear();
-      setIsLoading(true);
       const normalisedSignature = normaliseSourmashSignature(
         sigString,
         'branchwater'
       );
 
-      axios
-        .post(
-          `${config.api_branchwater}`,
-          {
-            signatures: normalisedSignature,
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: '*/*',
-            },
-          }
-        )
-        .then((response) => {
-          const { resultsArray } = processBranchwaterResults(response.data);
-          setSearchResults(resultsArray);
-          setIsLoading(false);
-        })
-        .catch((err) => {
-          setIsLoading(false);
-          setSearchResults([]);
-          setSearchError(err.message);
-        });
+      void search(`${config.api_branchwater.replace(/\/+$/, '')}/`, {
+        signatures: normalisedSignature,
+      });
     }
   };
 
@@ -341,10 +321,10 @@ const Branchwater = () => {
   };
 
   const handleClearClick = (): void => {
+    resetSearch();
     sourmash.current?.clear();
     setSignatures({});
     setSignatureErrors({});
-    setSearchResults([]);
     setSelectedFileName(null);
     setSignatureValidationError(null);
 
@@ -371,14 +351,13 @@ const Branchwater = () => {
   };
 
   const handleExampleSubmit = () => {
+    resetSearch();
     sourmash.current?.clear();
     setSignatures({});
     setSignatureErrors({});
-    setSearchResults([]);
     setSelectedFileName(null);
     setSignatureValidationError(null);
 
-    setIsLoading(true);
     const examples = [
       {
         id: 'example-mag-1st',
@@ -400,24 +379,13 @@ const Branchwater = () => {
       return example.id === selectedExample;
     });
     if (!selected) {
-      setIsLoading(false);
-      setSearchError('Select a valid example.');
       return;
     }
-    axios
-      .post(
-        `${config.api_branchwater}/mags?accession=${selected.accession}&catalogue=${selected.catalogue}`
-      )
-      .then((response) => {
-        const { resultsArray } = processBranchwaterResults(response.data);
-        setSearchResults(resultsArray);
-        setIsLoading(false);
-      })
-      .catch((err) => {
-        setIsLoading(false);
-        setSearchResults([]);
-        setSearchError(err.message);
-      });
+    const params = new URLSearchParams({
+      accession: selected.accession,
+      catalogue: selected.catalogue,
+    });
+    void search(`${config.api_branchwater.replace(/\/+$/, '')}/mags?${params}`);
   };
 
   return (
@@ -553,7 +521,6 @@ const Branchwater = () => {
                 type="button"
                 className="vf-button vf-button--sm vf-button--tertiary vf-u-margin__top--400"
                 onClick={handleClearClick}
-                disabled={isLoading}
               >
                 Clear
               </button>
@@ -564,8 +531,10 @@ const Branchwater = () => {
         {isLoading && (
           <div className="vf-u-margin__top--400 vf-u-text-align--center">
             <Loading size="large" />
-            <p className="vf-text-body vf-text-body--3">
-              Performing search, this may take a few minutes
+            <p className="vf-text-body vf-text-body--3" role="status">
+              {searchStatus === 'queued'
+                ? 'Search queued, waiting to start'
+                : 'Searching metagenomes, this may take a few minutes'}
               <LoadingDots />
             </p>
           </div>
@@ -576,6 +545,10 @@ const Branchwater = () => {
             type={'error'}
             title={`Error whilst searching: ${searchError}`}
           />
+        )}
+
+        {searchStatus === 'empty' && (
+          <InfoBanner title="No matching metagenomes found" />
         )}
 
         <details className="vf-details mg-branchwater-disclosure" open={true}>
