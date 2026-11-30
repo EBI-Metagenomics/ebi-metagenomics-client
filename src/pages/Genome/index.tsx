@@ -7,10 +7,11 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import axios from 'axios';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 import Loading from 'components/UI/Loading';
+import InfoBanner from 'components/UI/InfoBanner';
+import useBranchwaterSearch from 'hooks/useBranchwaterSearch';
 import FetchError from 'components/UI/FetchError';
 import Tabs from 'components/UI/Tabs';
 import RouteForHash from 'components/Nav/RouteForHash';
@@ -71,6 +72,7 @@ const tabs = [
 
 const GenomePage: React.FC = () => {
   const accession = useURLAccession();
+  const { hash } = useLocation();
   const [searchParams] = useSearchParams();
   const catalogue = searchParams.get('catalogue');
   const catalogueQuery = catalogue
@@ -90,8 +92,18 @@ const GenomePage: React.FC = () => {
       : null,
   });
 
-  const [searchResults, setSearchResults] = useState<BranchwaterResult[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
+  const {
+    results: searchResults,
+    isLoading: isSearching,
+    error: searchError,
+    status: searchStatus,
+    search,
+    reset: resetSearch,
+  } = useBranchwaterSearch();
+
+  useEffect(() => {
+    resetSearch();
+  }, [accession, catalogue, hash, resetSearch]);
 
   const [filters, setFilters] = useState<BranchwaterFilters>({
     acc: '',
@@ -228,18 +240,13 @@ const GenomePage: React.FC = () => {
       catalogueId = genomeData.relationships?.catalogue?.data?.id;
     }
 
-    setIsSearching(true);
-
-    axios
-      .post<BranchwaterResult[]>(
-        `${config.api_branchwater}/mags?accession=${accession}&catalogue=${catalogueId}`
-      )
-      .then((response) => {
-        setSearchResults(response.data);
-        setIsSearching(false);
-      })
-      .catch(() => setIsSearching(false));
-  }, [data, accession]);
+    if (!accession || !catalogueId) return;
+    const params = new URLSearchParams({
+      accession,
+      catalogue: catalogueId,
+    });
+    void search(`${config.api_branchwater.replace(/\/+$/, '')}/mags?${params}`);
+  }, [data, accession, config.api_branchwater, search]);
 
   const onPageChange = (p: number) => {
     setPageQP(p);
@@ -374,8 +381,23 @@ const GenomePage: React.FC = () => {
               {isSearching && (
                 <div className="vf-u-padding__top--400">
                   <Loading size="small" />
-                  <p>Searching for similar metagenomes...</p>
+                  <p role="status">
+                    {searchStatus === 'queued'
+                      ? 'Search queued, waiting to start'
+                      : 'Searching metagenomes, this may take a few minutes'}
+                  </p>
                 </div>
+              )}
+
+              {searchError && (
+                <InfoBanner
+                  type="error"
+                  title={`Error whilst searching: ${searchError}`}
+                />
+              )}
+
+              {searchStatus === 'empty' && (
+                <InfoBanner title="No matching metagenomes found" />
               )}
 
               {searchResults.length > 0 && (

@@ -178,7 +178,7 @@ describe('Genome browser download compatibility', () => {
 
   it('indexes the real multi-block BGZF genome GFF without GZI', () => {
     const realAccession = 'MGYG000842761';
-    const base = Cypress.env('FIXTURE_BASE');
+    const base = Cypress.expose('FIXTURE_BASE');
     const fastaUrl = `${base}/${realAccession}.fna`;
     const gffUrl = `${base}/apiv2/genomes/${realAccession}.gff.gz`;
     cy.intercept('GET', fastaUrl, {
@@ -234,8 +234,8 @@ describe('Genome browser download compatibility', () => {
 
   ['plain', 'gzip', 'bgzf'].forEach((format) => {
     it(`loads and searches ${format} GFF without a GZI index`, () => {
-      const fastaUrl = `${Cypress.env('FIXTURE_BASE')}/legacy-genome.fna`;
-      const gffUrl = `${Cypress.env('FIXTURE_BASE')}/legacy-genome.gff${
+      const fastaUrl = `${Cypress.expose('FIXTURE_BASE')}/legacy-genome.fna`;
+      const gffUrl = `${Cypress.expose('FIXTURE_BASE')}/legacy-genome.gff${
         format === 'plain' ? '' : '.gz'
       }`;
       const fixtureDir = 'apiv2/analyses/contigviewer/';

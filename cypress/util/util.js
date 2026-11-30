@@ -55,18 +55,17 @@ export let Util = {
   usernameInput: "input[name='username']",
   passwordInput: "input[name='password'][type='password']",
 
-  username: Cypress.env("WEBIN_USERNAME"),
-  password: Cypress.env("WEBIN_PASSWORD"),
-
   checkIsLoggedIn: function() {
     cy.get(Util.loginModal).should("be.hidden");
     cy.get(Util.loginButton).should("not.exist");
     cy.get(Util.logoutButton).should("be.visible");
   },
   fillLoginModalForm: function() {
-    cy.get(Util.usernameInput).type(Util.username);
-    cy.get(Util.passwordInput).type(Util.password);
-    cy.get(Util.loginModal).find("input[name='submit']").click();
+    return cy.env(['WEBIN_USERNAME', 'WEBIN_PASSWORD']).then(({ WEBIN_USERNAME, WEBIN_PASSWORD }) => {
+      cy.get(Util.usernameInput).type(WEBIN_USERNAME, { log: false });
+      cy.get(Util.passwordInput).type(WEBIN_PASSWORD, { log: false });
+      cy.get(Util.loginModal).find("input[name='submit']").click();
+    });
   },
   login: function() {
     cy.get(Util.loginButton).click();

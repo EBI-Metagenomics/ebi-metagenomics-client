@@ -7,7 +7,7 @@
 
 #### Requirements:
 
-- Node.js >=10.13.0
+- Node.js 24.x (used in CI). Node.js 22.12+ within 22.x and Node.js 26+ are also supported by Vite and Cypress 16.
 
 #### How to setup your project?
 

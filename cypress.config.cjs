@@ -12,6 +12,9 @@ module.exports = defineConfig({
   watchForFileChanges: false,
   defaultCommandTimeout: 40000,
   retries: 3,
+  expose: {
+    FIXTURE_BASE: 'http://127.0.0.1:5055',
+  },
   e2e: {
     baseUrl: 'http://localhost:9000',
     setupNodeEvents(on, config) {
@@ -21,9 +24,6 @@ module.exports = defineConfig({
     },
     excludeSpecPattern: '*.disabled',
     specPattern: 'cypress/e2e/**/*.{js,jsx,ts,tsx}',
-    env: {
-      FIXTURE_BASE: 'http://127.0.0.1:5055',
-    },
   },
 });
 // import { defineConfig } from 'cypress';
