@@ -5,6 +5,7 @@ import AnalysisContext from 'pages/Analysis/V2AnalysisContext';
 import { Download } from '@/interfaces';
 import InfoBanner from 'components/UI/InfoBanner';
 import KronaIframe from 'components/UI/KronaIframe';
+import SourceTabs from 'components/UI/SourceTabs';
 
 const WGSTaxonomy: React.FC = () => {
   const { overviewData: analysisData } = useContext(AnalysisContext);
@@ -33,28 +34,14 @@ const WGSTaxonomy: React.FC = () => {
 
         <div className="vf-stack vf-stack--400">
           {kronaFiles.length > 1 && (
-            <div className="vf-tabs mg-search-tabs">
-              <ul className="vf-tabs__list" role="tablist">
-                {kronaFiles.map((file) => {
-                  const isActive = file.url === selectedKronaFile.url;
-                  return (
-                    <li className="vf-tabs__item" key={file.url}>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        className={`vf-tabs__link mg-button-as-tab ${
-                          isActive ? 'is-active' : ''
-                        }`}
-                        onClick={() => setSelectedKronaUrl(file.url)}
-                      >
-                        {file.short_description}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <SourceTabs
+              tabs={kronaFiles.map((file) => ({
+                id: file.url,
+                label: file.short_description,
+              }))}
+              activeId={selectedKronaFile.url}
+              onChange={setSelectedKronaUrl}
+            />
           )}
 
           <DetailedVisualisationCard ftpLink={selectedKronaFile.url}>
