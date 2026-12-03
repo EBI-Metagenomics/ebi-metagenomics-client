@@ -1,11 +1,17 @@
 import React, { useContext } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import { ColumnDef } from '@tanstack/react-table';
 import useApiData from '@/hooks/data/useApiData';
 import { createSharedQueryParamContextForTable } from '@/hooks/queryParamState/useQueryParamState';
 import { PaginatedList, ViralFragment } from '@/interfaces';
 import EMGTable from 'components/UI/EMGTable';
 import Loading from 'components/UI/Loading';
+import ExtLink from 'components/UI/ExtLink';
 import FetchError from 'components/UI/FetchError';
 import Slider from 'components/UI/Slider';
 import Switch from 'components/UI/Switch';
@@ -64,7 +70,9 @@ const FragmentsTable: React.FC<{
   const [pageSize] = usePageSize<number>();
   const [order] = useOrder<string>();
   const [search] = useSearch<string>();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { hash } = useLocation();
   const params = new URLSearchParams({
     kind,
     page: String(page),
@@ -97,7 +105,8 @@ const FragmentsTable: React.FC<{
     });
     next.delete('page');
     setPage(1);
-    setSearchParams(next);
+    // Keep the hash, which picks the catalogue tab this table is on.
+    navigate({ search: next.toString(), hash });
   };
   if (error) return <FetchError error={error} />;
   if (!data && loading) return <Loading />;
@@ -111,9 +120,32 @@ const FragmentsTable: React.FC<{
       : [['length', 'Length (bp)', 1000000]];
   return (
     <section className="mg-page-search">
-      <h3>
-        {kind === 'plasmids' ? 'Plasmid' : 'Viral'} cluster representatives
-      </h3>
+      {kind === 'plasmids' ? (
+        <p style={{ marginTop: '1rem' }}>
+          Plasmid sequences were compared pairwise, and matches with at least
+          70% average nucleotide identity (ANI) and 50% alignment coverage were
+          retained. The resulting similarity network was then clustered using
+          the Leiden algorithm, with a minimum global ANI (gANI) threshold of
+          0.35 (
+          <ExtLink href="https://github.com/EBI-Metagenomics/metaViraVerse/blob/dev/docs/methods.md#clustering-plasmids">
+            methods
+          </ExtLink>
+          ). The table displays cluster representatives. Click on a
+          representative to view all members of its cluster and their associated
+          information.
+        </p>
+      ) : (
+        <p style={{ marginTop: '1rem' }}>
+          Viral sequences and prophages were clustered together at 95% average
+          nucleotide identity (ANI) and 85% alignment coverage (
+          <ExtLink href="https://github.com/EBI-Metagenomics/metaViraVerse/blob/dev/docs/methods.md#clustering-viruses-and-prophages">
+            methods
+          </ExtLink>
+          ). The table displays cluster representatives. Click on a
+          representative to view all members of its cluster and their associated
+          information.
+        </p>
+      )}
       <div className="vf-grid mg-grid-search">
         <aside
           className="vf-stack vf-stack--400"
