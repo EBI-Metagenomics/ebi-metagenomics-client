@@ -1,0 +1,10 @@
+cluster	cluster_size	n_annotated	n_functions	dominant_function	purity
+MGYG000467117_00808	112	102	1	Formate dehydrogenase iron-sulfur subunit	1.000
+MGYG000520921_00883	61	45	3	IS5 family transposase ISPso2	0.800
+MGYG000528670_00770	58	51	1	Inosose dehydratase	1.000
+MGYG000447298_00611	47	38	2	IS5 family transposase IS1248A	0.658
+MGYG000473941_01715	43	24	3	IS5 family transposase ISPko1	0.667
+ERZ7462167_11387_3	43	30	1	Cell division protein FtsP	1.000
+MGYG000480317_02352	43	34	4	IS481 family transposase ISRel12	0.794
+MGYG000954388_01047	42	39	1	Reaction center protein L chain	1.000
+MGYG000937267_01938	41	29	1	Manganese-dependent 2,3-dihydroxybiphenyl 1,2-dioxygenase	1.000

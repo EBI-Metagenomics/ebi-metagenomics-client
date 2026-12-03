@@ -1,0 +1,52 @@
+/* Keep cells at the top when a row grows with an expanded function list. */
+.annotation-stats .compressed-tsv-table td {
+  vertical-align: top;
+}
+
+/* Stats tables use larger text than other TSV tables. */
+.annotation-stats-table .tsv-table .mg-table,
+.annotation-stats-table .tsv-table .mg-table .vf-table__heading,
+.annotation-stats-table .tsv-table .mg-table .vf-table__cell,
+.annotation-stats-table .annotation-functions button {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* The expanded function list stays a little smaller than the values. */
+.annotation-stats-table .annotation-functions ol,
+.annotation-stats-table .annotation-functions ol li {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Database, Total proteins and Annotated proteins only take the width they need. */
+.annotation-stats-table .mg-table th:nth-child(1),
+.annotation-stats-table .mg-table td:nth-child(1),
+.annotation-stats-table .mg-table th:nth-child(4),
+.annotation-stats-table .mg-table td:nth-child(4),
+.annotation-stats-table .mg-table th:nth-child(5),
+.annotation-stats-table .mg-table td:nth-child(5) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.annotation-stats-table .annotation-functions ol {
+  margin: 0.25rem 0 0;
+  padding-left: 1.75rem;
+  list-style: decimal;
+}
+
+.annotation-stats-table .annotation-functions ol li {
+  margin: 0;
+}
+
+/* The function list takes the spare width, so the columns above stay narrow. */
+.annotation-stats-table .mg-table th:nth-child(3),
+.annotation-stats-table .mg-table td:nth-child(3) {
+  width: 100%;
+}
+
+/* The file description under the card title reads as plain text. */
+.annotation-stats-table .vf-card__subheading {
+  font-weight: 400;
+}

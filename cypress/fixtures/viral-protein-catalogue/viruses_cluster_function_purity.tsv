@@ -1,0 +1,10 @@
+cluster	cluster_size	n_annotated	n_functions	dominant_function	purity
+pham2	11709	1122	22	UDP-glucose 4-epimerase	0.197
+pham6	7799	18	4	RNA polymerase-associated protein RapA	0.389
+pham8	7655	1	1	Zinc D-Ala-D-Ala carboxypeptidase	1.000
+pham12	6693	6301	130	Glutamine transport ATP-binding protein GlnQ	0.080
+pham13	6474	47	2	PKHD-type hydroxylase YbiX	0.979
+pham14	6333	49	4	ATP-dependent DNA helicase Rep	0.939
+pham15	6326	2	1	Endonuclease YhcR	1.000
+pham16	6291	86	1	Flavin-dependent thymidylate synthase	1.000
+pham17	6157	5404	83	3-oxoacyl-[acyl-carrier-protein] reductase FabG	0.297

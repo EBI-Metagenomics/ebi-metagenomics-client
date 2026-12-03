@@ -1,0 +1,10 @@
+metric	value
+clustering_tool	MMseqs2
+n_proteins	1288210
+n_clusters	1166875
+n_singleton_clusters	1086083
+singleton_fraction_of_clusters	0.9308
+proteins_in_singletons_fraction	0.8431
+mean_cluster_size	1.104
+median_cluster_size	1.0
+max_cluster_size	112

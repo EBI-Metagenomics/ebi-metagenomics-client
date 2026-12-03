@@ -9,6 +9,17 @@ import ExtLink from 'components/UI/ExtLink';
 import EMGTable from 'components/UI/EMGTable';
 import { TSVCell } from 'components/UI/CompressedTSVTable';
 import UserContext from 'pages/Login/UserContext';
+import ClusterCharts, { downloadTsv } from 'components/Viruses/ClusterCharts';
+
+const METADATA_COLUMNS = [
+  'ID',
+  'Original_ID',
+  'Cluster_rep',
+  'Source_sample',
+  'Source_lineage',
+  'Source_project',
+  'genomad_lineage',
+];
 
 const ViralFragmentPage: React.FC = () => {
   const { catalogueId = '', accession = '' } = useParams();
@@ -20,7 +31,11 @@ const ViralFragmentPage: React.FC = () => {
   if (loading || !data) return <Loading />;
   const rows = data.metadata_rows ?? [];
   const kind = data.sequence_type === 'plasmid' ? 'plasmids' : 'viruses';
-  const columns = Object.keys(rows[0] ?? {}).map((key) => ({
+  const shownColumns = METADATA_COLUMNS.filter((key) =>
+    rows.some((row) => key in row)
+  );
+  const fileName = `${accession}-cluster-metadata.tsv`;
+  const columns = shownColumns.map((key) => ({
     id: key,
     header: key,
     accessorFn: (row: Record<string, string>) => row[key],
@@ -32,7 +47,12 @@ const ViralFragmentPage: React.FC = () => {
         links={[
           { label: 'Home', url: '/' },
           { label: 'MGnify Viruses', url: '/viruses' },
-          { label: catalogueId, url: `/viruses/${catalogueId}/${kind}` },
+          {
+            label: catalogueId,
+            url: `/viruses/${catalogueId}/${kind}${
+              kind === 'viruses' ? '#clusters' : ''
+            }`,
+          },
           { label: accession },
         ]}
       />
@@ -40,7 +60,9 @@ const ViralFragmentPage: React.FC = () => {
         {kind === 'plasmids' ? 'Plasmid' : 'Viral'} cluster representative{' '}
         {accession}
       </h2>
-      <p>Metadata rows for this representative and its cluster members.</p>
+      <p>
+        Chosen metadata rows for this representative and its cluster members.
+      </p>
       <p>
         Sourced from{' '}
         <ExtLink href={data.metadata_url ?? ''}>
@@ -48,10 +70,12 @@ const ViralFragmentPage: React.FC = () => {
         </ExtLink>
         .
       </p>
+      <ClusterCharts rows={rows} />
       <EMGTable
         cols={columns}
         data={{ items: rows, count: rows.length }}
         horizontalScroll
+        onDownloadRequested={() => downloadTsv(rows, shownColumns, fileName)}
       />
     </section>
   );

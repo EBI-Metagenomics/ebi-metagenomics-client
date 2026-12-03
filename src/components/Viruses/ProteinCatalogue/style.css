@@ -1,0 +1,17 @@
+/* The clustering summary is a short metric/value table: larger text. */
+.protein-clustering-summary .tsv-table .mg-table,
+.protein-clustering-summary .tsv-table .mg-table .vf-table__heading,
+.protein-clustering-summary .tsv-table .mg-table .vf-table__cell {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Values start in the middle of the table. */
+.protein-clustering-summary .mg-table {
+  table-layout: fixed;
+}
+
+.protein-clustering-summary .mg-table th,
+.protein-clustering-summary .mg-table td {
+  width: 50%;
+}
