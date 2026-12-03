@@ -20,10 +20,12 @@ type SearchResults = {
 const IndexedBGZipTSVTable: React.FC<TSVTableLoaderProps> = ({
   barChartSpec,
   columnHeaders,
+  columnCells,
   columns = [],
   download,
   emptyStateMessage,
   initialView,
+  hideViewButtons,
   pageNum,
   setPageNum,
 }) => {
@@ -182,8 +184,10 @@ const IndexedBGZipTSVTable: React.FC<TSVTableLoaderProps> = ({
   return (
     <TSVTableView
       initialView={initialView}
+      hideViewButtons={hideViewButtons}
       barChartSpec={barChartSpec}
       columnHeaders={columnHeaders}
+      columnCells={columnCells}
       columns={columns}
       data={pageData}
       emptyStateMessage={emptyStateMessage}
