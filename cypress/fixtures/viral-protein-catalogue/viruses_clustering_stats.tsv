@@ -1,0 +1,10 @@
+metric	value
+clustering_tool	PhaMMseqs
+n_proteins	9873651
+n_clusters	1795842
+n_singleton_clusters	1258388
+singleton_fraction_of_clusters	0.7007
+proteins_in_singletons_fraction	0.1274
+mean_cluster_size	5.498
+median_cluster_size	1.0
+max_cluster_size	14372
