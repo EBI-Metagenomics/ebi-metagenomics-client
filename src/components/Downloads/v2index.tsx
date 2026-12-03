@@ -4,9 +4,45 @@ import { toast } from 'react-toastify';
 import { Download } from '@/interfaces';
 import AnalysisContext from 'pages/Analysis/V2AnalysisContext';
 
+export type DownloadSection = {
+  title: string;
+  /** download_group values shown in this section, in the API's file order. */
+  groups: string[];
+  /**
+   * Show only one folder card per first-level subfolder of this path (ending
+   * in "/"); files directly inside it, or outside it, are left out.
+   */
+  foldersOf?: string;
+};
+
+// Release subfolders of plots for the website, never shown as download cards.
+const IGNORED_FOLDERS = ['website'];
+
+const NO_SECTIONS: DownloadSection[] = [];
+export type DownloadFolder = { title?: string; description: string };
+
+const NO_FOLDERS: Record<string, DownloadFolder> = {};
+
+type DownloadCard = Download & { isFolder?: boolean };
+
+/** URL of a folder, from the URL and path of a file inside it. */
+const folderUrl = (file: Download, folder: string): string =>
+  file.url.endsWith(file.alias)
+    ? file.url.slice(0, file.url.length - file.alias.length) + folder
+    : file.url.replace(/[^/]*$/, '');
+
 interface DownloadsProps {
   downloads?: Array<Download>;
   downloadName?: string;
+  /** Sections shown first; files outside them keep the default grouping. */
+  sections?: DownloadSection[];
+  /** Show only the file name on cards instead of the full path. */
+  fileNameOnly?: boolean;
+  /**
+   * Folder paths (relative, ending in "/") whose files are shown as one card
+   * linking to the folder, each with the card's description and optional title.
+   */
+  folders?: Record<string, DownloadFolder>;
 }
 
 function getFileFormat(file: Download): string {
@@ -85,13 +121,34 @@ const shellQuote = (value: string): string =>
 const Downloads: React.FC<DownloadsProps> = ({
   downloads: propDownloads,
   downloadName,
+  sections = NO_SECTIONS,
+  fileNameOnly = false,
+  folders = NO_FOLDERS,
 }) => {
   const { overviewData } = useContext(AnalysisContext);
   const downloads = propDownloads ?? overviewData?.downloads;
 
+  const sectioned = useMemo(
+    () =>
+      sections
+        .map(({ title, groups, foldersOf }) => ({
+          title,
+          foldersOf,
+          files: (downloads ?? []).filter((file) =>
+            groups.includes(file.download_group)
+          ),
+        }))
+        .filter(({ files }) => files.length),
+    [downloads, sections]
+  );
+
   const grouped = useMemo((): GroupedDownloads[] => {
-    if (!downloads?.length) return [];
-    const byCategory = groupBy(downloads, 'download_type');
+    const sectionGroups = sections.flatMap(({ groups }) => groups);
+    const rest = downloads?.filter(
+      (file) => !sectionGroups.includes(file.download_group)
+    );
+    if (!rest?.length) return [];
+    const byCategory = groupBy(rest, 'download_type');
     const sortedCategories = sortBy(Object.keys(byCategory));
     return map(sortedCategories, (category) => {
       const catFiles = byCategory[category];
@@ -105,7 +162,7 @@ const Downloads: React.FC<DownloadsProps> = ({
         subgroups: sortBy(subgroups, 'label'),
       };
     });
-  }, [downloads]);
+  }, [downloads, sections]);
 
   const [showCurlScript, setShowCurlScript] = useState(false);
 
@@ -124,6 +181,84 @@ const Downloads: React.FC<DownloadsProps> = ({
       ...lines,
     ].join('\n');
   }, [downloads, accession]);
+
+  // Files inside a listed folder become one card, placed where the first was.
+  // With a root, every first-level subfolder of it is a folder card instead.
+  const folderOf = (file: Download, root?: string) => {
+    if (!root)
+      return Object.keys(folders).find((folder) =>
+        file.alias.startsWith(folder)
+      );
+    if (!file.alias.startsWith(root)) return undefined;
+    const [name, ...rest] = file.alias.slice(root.length).split('/');
+    if (!rest.length || IGNORED_FOLDERS.includes(name)) return undefined;
+    return `${root}${name}/`;
+  };
+  const toCards = (files: Download[], root?: string): DownloadCard[] =>
+    files.flatMap((file, index) => {
+      const folder = folderOf(file, root);
+      if (!folder) return root ? [] : [file];
+      if (
+        files.findIndex((other) => folderOf(other, root) === folder) !== index
+      )
+        return [];
+      return [
+        {
+          ...file,
+          isFolder: true,
+          url: folderUrl(file, folder),
+          alias: folder,
+          short_description:
+            folders[folder]?.title ?? startCase(folder.split('/').at(-2)),
+          long_description: folders[folder]?.description ?? '',
+        },
+      ];
+    });
+
+  const fileCards = (files: Download[], root?: string) => (
+    <div className="vf-grid vf-grid__col-3">
+      {toCards(files, root).map((file) => {
+        const format = file.isFolder ? 'FOLDER' : getFileFormat(file);
+        const shownPath = file.isFolder
+          ? `${file.alias.split('/').slice(-2, -1)[0]}/`
+          : file.alias.split('/').pop();
+        return (
+          <a
+            key={file.url}
+            href={file.url}
+            aria-label={`${file.isFolder ? 'Open' : 'Download'} ${file.alias}`}
+            className="vf-card vf-card--brand vf-card--bordered"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+            {...(file.isFolder
+              ? { target: '_blank', rel: 'noreferrer' }
+              : { download: true })}
+          >
+            <div className="vf-card__content">
+              <div className="vf-flag vf-flag--top vf-flag--200">
+                <div className="vf-flag__body">
+                  <h5 className="vf-card__heading">
+                    {file.short_description || file.alias}
+                  </h5>
+                </div>
+                <div className="vf-flag__media">
+                  <span className="vf-badge vf-badge--secondary vf-badge--pill">
+                    {format}
+                  </span>
+                </div>
+              </div>
+              <p className="vf-card__text">{file.long_description}</p>
+              <span
+                className="vf-card__text vf-text-body--5"
+                title={file.alias}
+              >
+                <code>{fileNameOnly ? shownPath : file.alias}</code>
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  );
 
   if (!downloads?.length) {
     return <p>No downloads available for this analysis.</p>;
@@ -190,6 +325,17 @@ const Downloads: React.FC<DownloadsProps> = ({
           </button>
         </div>
       )}
+      {sectioned.map(({ title, files, foldersOf }) => (
+        <section key={title}>
+          <h3>
+            <span aria-hidden="true" style={{ marginRight: '0.5rem' }}>
+              •
+            </span>
+            {title}
+          </h3>
+          {fileCards(files, foldersOf)}
+        </section>
+      ))}
       {grouped.map(({ category, subgroups }) => {
         return (
           <section key={category}>
@@ -203,45 +349,7 @@ const Downloads: React.FC<DownloadsProps> = ({
                       {label}
                     </h4>
                   )}
-                  <div className="vf-grid vf-grid__col-3">
-                    {files.map((file) => {
-                      const format = getFileFormat(file);
-                      return (
-                        <a
-                          key={file.url}
-                          href={file.url}
-                          aria-label={`Download ${file.alias}`}
-                          className="vf-card vf-card--brand vf-card--bordered"
-                          style={{ textDecoration: 'none', color: 'inherit' }}
-                          download
-                        >
-                          <div className="vf-card__content">
-                            <div className="vf-flag vf-flag--top vf-flag--200">
-                              <div className="vf-flag__body">
-                                <h5 className="vf-card__heading">
-                                  {file.short_description || file.alias}
-                                </h5>
-                              </div>
-                              <div className="vf-flag__media">
-                                <span className="vf-badge vf-badge--secondary vf-badge--pill">
-                                  {format}
-                                </span>
-                              </div>
-                            </div>
-                            <p className="vf-card__text">
-                              {file.long_description}
-                            </p>
-                            <span
-                              className="vf-card__text vf-text-body--5"
-                              title={file.alias}
-                            >
-                              <code>{file.alias}</code>
-                            </span>
-                          </div>
-                        </a>
-                      );
-                    })}
-                  </div>
+                  {fileCards(files)}
                 </div>
               );
             })}
