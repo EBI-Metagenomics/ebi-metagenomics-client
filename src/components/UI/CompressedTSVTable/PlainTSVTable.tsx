@@ -25,12 +25,17 @@ type SearchResults = {
 const PlainTSVTable: React.FC<TSVTableLoaderProps> = ({
   barChartSpec,
   chartViews,
+  chartButtons,
+  initialChartId,
+  onChartChange,
   delimiter = '\t',
   columnHeaders,
+  columnCells,
   columns = [],
   download,
   emptyStateMessage,
   initialView,
+  hideViewButtons,
   pageNum,
   setPageNum,
 }) => {
@@ -69,6 +74,12 @@ const PlainTSVTable: React.FC<TSVTableLoaderProps> = ({
           skipEmptyLines: 'greedy',
         });
         if (parsed.errors.length) throw new Error('Invalid delimited table');
+        // Some MOB-suite exports use spaces only in the header row.
+        if (delimiter === '\t' && parsed.data[0]?.length === 1) {
+          const headers = parsed.data[0][0].trim().split(/\s+/);
+          if (headers.length === parsed.data[1]?.length)
+            parsed.data[0] = headers;
+        }
         return parsed.data;
       })
       .then((rows) => {
@@ -129,11 +140,16 @@ const PlainTSVTable: React.FC<TSVTableLoaderProps> = ({
   return (
     <TSVTableView
       initialView={initialView}
+      hideViewButtons={hideViewButtons}
       barChartSpec={barChartSpec}
       chartViews={chartViews}
+      chartButtons={chartButtons}
+      initialChartId={initialChartId}
+      onChartChange={onChartChange}
       chartData={{ items: visibleRows, count: visibleRows.length }}
       error={error}
       columnHeaders={columnHeaders}
+      columnCells={columnCells}
       columns={columns}
       data={pageData}
       emptyStateMessage={emptyStateMessage}

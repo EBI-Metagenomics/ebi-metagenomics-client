@@ -10,6 +10,10 @@ interface VisualisationCardProps {
   onDownload?: () => void;
   onCopy?: () => void;
   ftpLink?: string;
+  /** Text shown for the FTP link; defaults to the full link. */
+  ftpLinkLabel?: string;
+  /** Show the title on the same row as the link and action buttons. */
+  inlineHeader?: boolean;
   showZoomButton?: boolean;
   showDownloadButton?: boolean;
   showCopyButton?: boolean;
@@ -26,6 +30,8 @@ const DetailedVisualisationCard: React.FC<VisualisationCardProps> = ({
   onDownload,
   onCopy,
   ftpLink = '',
+  ftpLinkLabel,
+  inlineHeader = false,
   showZoomButton = true,
   showDownloadButton = true,
   showCopyButton = true,
@@ -67,22 +73,8 @@ const DetailedVisualisationCard: React.FC<VisualisationCardProps> = ({
     setIsModalOpen(false);
   };
 
-  return (
+  const actionBar = (
     <>
-      <article
-        className="vf-card vf-card--brand vf-card--bordered"
-        style={{ position: 'relative' }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            top: '16px',
-            right: '16px',
-            display: 'flex',
-            alignItems: 'center',
-            zIndex: 10,
-          }}
-        >
           {ftpLink && (
             <div
               className="ftp-link-container"
@@ -105,12 +97,14 @@ const DetailedVisualisationCard: React.FC<VisualisationCardProps> = ({
                 href={ftpLink}
                 target="_blank"
                 rel="noopener noreferrer"
+                title={ftpLink}
                 style={{
                   color: '#3B6FB6',
                   textDecoration: 'none',
+                  fontWeight: ftpLinkLabel ? 'bold' : undefined,
                 }}
               >
-                {ftpLink}
+                {ftpLinkLabel || ftpLink}
               </a>
               {showCopiedMessage && (
                 <div
@@ -388,10 +382,51 @@ const DetailedVisualisationCard: React.FC<VisualisationCardProps> = ({
               </Tooltip>
             )}
           </div>
-        </div>
+    </>
+  );
+
+  return (
+    <>
+      <article
+        className="vf-card vf-card--brand vf-card--bordered"
+        style={{ position: 'relative' }}
+      >
+        {!inlineHeader && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '16px',
+              right: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              zIndex: 10,
+            }}
+          >
+            {actionBar}
+          </div>
+        )}
 
         <div className="vf-card__content | vf-stack vf-stack--400">
-          <h3 className="vf-card__heading"> {title} </h3>
+          {inlineHeader ? (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <h3 className="vf-card__heading" style={{ margin: 0 }}>
+                {title}
+              </h3>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                {actionBar}
+              </div>
+            </div>
+          ) : (
+            <h3 className="vf-card__heading"> {title} </h3>
+          )}
           <p className="vf-card__subheading">{subheading}</p>
           <div className="vf-card__text">{children}</div>
         </div>
