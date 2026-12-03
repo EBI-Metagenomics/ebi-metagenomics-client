@@ -25,12 +25,17 @@ type SearchResults = {
 const PlainTSVTable: React.FC<TSVTableLoaderProps> = ({
   barChartSpec,
   chartViews,
+  chartButtons,
+  initialChartId,
+  onChartChange,
   delimiter = '\t',
   columnHeaders,
+  columnCells,
   columns = [],
   download,
   emptyStateMessage,
   initialView,
+  hideViewButtons,
   pageNum,
   setPageNum,
 }) => {
@@ -135,11 +140,16 @@ const PlainTSVTable: React.FC<TSVTableLoaderProps> = ({
   return (
     <TSVTableView
       initialView={initialView}
+      hideViewButtons={hideViewButtons}
       barChartSpec={barChartSpec}
       chartViews={chartViews}
+      chartButtons={chartButtons}
+      initialChartId={initialChartId}
+      onChartChange={onChartChange}
       chartData={{ items: visibleRows, count: visibleRows.length }}
       error={error}
       columnHeaders={columnHeaders}
+      columnCells={columnCells}
       columns={columns}
       data={pageData}
       emptyStateMessage={emptyStateMessage}
