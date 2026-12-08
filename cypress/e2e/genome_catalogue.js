@@ -1,4 +1,4 @@
-import { openAndWait } from '../util/util';
+import { openAndWait } from '../util/util.js';
 import config from 'utils/config';
 
 describe('Genome catalogue page', () => {
@@ -102,38 +102,55 @@ describe('Genome catalogue page', () => {
       cy.get('.mg-hierarchy-label').should('contain.text', 'Negativicutes');
     });
 
-    context('COBS gene fragment search', () => {
+    context('LexicMap gene fragment search', () => {
       it.skip('Should paste into query box', () => {
         openAndWait('genome-catalogues/' + catalogueIdValid + '#genome-search-tab', 'Marine MAGs');
         //TODO: no clipboard perms in chrome...
         cy.get('.vf-button').contains('Paste a sequence').click();
       });
 
-      it.skip('Should insert example', () => {
+      it('Should search with an example sequence', () => {
+        cy.fixture('apiv2/genomes/catalogueDetail_mar1.json').then((detail) => {
+          cy.intercept('GET', `${config.api_v2}genomes/catalogues/${catalogueIdValid}`, {
+            body: { ...detail, catalogue_id: catalogueIdValid },
+          });
+        });
         openAndWait('genome-catalogues/' + catalogueIdValid + '#genome-search-tab', 'Marine MAGs');
-        cy.intercept('POST',
-          '**/genome-search**',
-          {
-            body: [
-              {
-                accession: "MGYG000000001",
-                catalogue: "human-gut-v2-0-2",
-                genome_type: "Isolate",
-                lineage: "GCA-900066495 sp902362365",
-                kmer_count: "210",
-                query_size: "210",
-                overlap: "100"
-              }
-            ]
-          }).as('genomeSearch');
-
+        const endpoint = `${config.api_v2}genome-search/`;
+        const statusUrl = `${endpoint}status/11111111-1111-1111-1111-111111111111/`;
+        cy.intercept('GET', `${config.api_v2}genomes/MGYG000000001?*`, {
+          body: {
+            downloads: [{
+              alias: 'MGYG000000001.fna',
+              url: `${config.api_v2}genomes/MGYG000000001/downloads/MGYG000000001.fna`,
+            }],
+          },
+        });
+        cy.intercept('POST', endpoint, {
+          statusCode: 202,
+          body: { data: {
+            job_id: '11111111-1111-1111-1111-111111111111',
+            status: 'READY',
+            status_url: statusUrl,
+          } },
+        }).as('genomeSearch');
+        cy.intercept('GET', statusUrl, {
+          fixture: 'genomeSearch.json',
+        }).as('genomeSearchResult');
         cy.get('.vf-button').contains('Use the example').click();
-        // cy.wait('@exampleFasta');
-        // cy.get('.ql-editor').should('contain.text', 'MGYG000000001_1');
+        cy.wait('@exampleFasta');
+        cy.get('.ql-editor').should('contain.text', 'ATGCATGC');
         cy.get('#search-button').click();
-        cy.get('h5').should('contain.text', 'COBS Results');
+        cy.wait('@genomeSearch').its('request.body.catalogues_filter')
+          .should('deep.equal', [catalogueIdValid]);
+        cy.wait('@genomeSearchResult');
+        cy.get('h5').should('contain.text', 'LexicMap Results');
         cy.get('.mg-table tbody tr').should('have.length', 1);
-        const rowData = [null, 'MGYG000000001', 'human-gut-v2-0-2', 'Isolate', 'GCA-900066495 sp902362365', '210', '210', '100'];
+        const rowData = [
+          null, 'MGYG000000001', 'human-gut-v2-0-2', 'Isolate',
+          'GCA-900066495 sp902362365', '99', '95', '200', '1e-20',
+          'contig_1:10-109', '+',
+        ];
         cy.get('.mg-table tbody tr:nth-child(1) td').each(($el, idx) => {
           if (rowData[idx]) {
             expect($el.text()).to.contain(rowData[idx]);

@@ -6,7 +6,6 @@ import { Link } from 'react-router-dom';
 
 const SourmashLogo = publicImageUrl('sourmash_logo.png');
 const BranchwaterLogo = publicImageUrl('branchwater_logo.png');
-const CobsLogo = publicImageUrl('cobs_logo.png');
 
 const LandingPage: React.FC = () => {
   return (
@@ -98,18 +97,17 @@ const LandingPage: React.FC = () => {
         <BranchwaterCard
           to="/gene-search"
           title="Search short DNA sequences against MGnify catalogues"
-          subheading="COBS search"
+          subheading="LexicMap search"
           text={
             <>
               Search MGnify genome catalogues with short DNA sequences (powered
               by{' '}
-              <img src={CobsLogo} alt="COBS logo" className="bw-card__logo" />{' '}
               <a
-                href="https://github.com/iqbal-lab-org/cobs"
+                href="https://bioinf.shenwei.me/LexicMap/"
                 target="_blank"
                 rel="noreferrer"
               >
-                COBS
+                LexicMap
               </a>
               )
             </>

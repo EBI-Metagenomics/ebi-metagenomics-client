@@ -1,4 +1,4 @@
-import { openPage, waitForPageLoad } from '../util/util';
+import { openPage, waitForPageLoad } from '../util/util.js';
 import config from 'utils/config';
 
 describe.skip('Browse Genomes', () => {
@@ -44,7 +44,7 @@ describe.skip('Browse Genomes', () => {
     cy.get('[data-cy="emg-table-download-button"]').should('exist');
   });
 
-  it('Shows Gene search (COBS) and supports switching tabs', () => {
+  it('Shows Gene search (LexicMap) and supports switching tabs', () => {
     openPage('browse/genomes');
     waitForPageLoad('Browse MGnify');
 

@@ -1,22 +1,14 @@
 {
-  "data":
-  {
+  "data": {
     "query": "CATAACATTTCTTTTCTTATAAATAAATTAATGGGTAAAAATGACTCTTTAGCTAAAATAAAAGAACTAGTATTTGGATAAAATTTACAAATACTAGTCACTATGGGTCTATTTTTTTGCAAAAAATATTTTACTTTATTTGGAAATTAAATTTAACTAGCACAATAGATTAATATATATAATTTTTTTATAACAGAGGAGATAGTAGTCTAGAAATAGCTTCTTTTATTTTGATAGATC",
-    "results":
-    [
+    "results": [
       {
-        "cobs":
-        {
-          "genome": "MGYG000000001",
-          "num_kmers": 210,
-          "num_kmers_found": 210,
-          "percent_kmers_found": 100.0
-        },
-        "mgnify":
-        {
+        "mgnify": {
           "accession": "MGYG000000001",
-          "biome": "http://127.0.0.1:8000/v1/biomes/root:Host-associated:Human:Digestive%20system:Large%20intestine",
-          "catalogue": "http://127.0.0.1:8000/v1/genome-catalogues/human-gut-v2-0",
+          "biome": {
+            "lineage": "root:Host-associated:Human:Digestive system:Large intestine",
+            "biome_name": "Large intestine"
+          },
           "completeness": 98.59,
           "contamination": 0.7,
           "eggnog_coverage": 93.78,
@@ -27,8 +19,7 @@
           "gc_content": 28.26,
           "genome_id": 3,
           "geographic_origin": "Europe",
-          "geographic_range":
-          [
+          "geographic_range": [
             "Europe",
             "North America"
           ],
@@ -54,10 +45,28 @@
           "taxon_lineage": "d__Bacteria;p__Firmicutes_A;c__Clostridia;o__Peptostreptococcales;f__Peptostreptococcaceae;g__GCA-900066495;s__GCA-900066495 sp902362365",
           "trnas": 20.0,
           "type": "Isolate",
-          "url": "http://127.0.0.1:8000/v1/genomes/MGYG000000001"
+          "url": "http://127.0.0.1:8000/v1/genomes/MGYG000000001",
+          "catalogue_id": "human-gut-v2-0-2"
+        },
+        "lexicmap": {
+          "genome": "MGYG000000001",
+          "catalogue": "human-gut-v2-0-2",
+          "identity": 99,
+          "query_coverage": 95,
+          "bitscore": 200,
+          "evalue": 1e-20,
+          "sequence_id": "contig_1",
+          "query_start": 1,
+          "query_end": 100,
+          "subject_start": 10,
+          "subject_end": 109,
+          "locus": "contig_1:10-109",
+          "strand": "+"
         }
       }
     ],
-    "threshold": 0.4
+    "job_id": "11111111-1111-1111-1111-111111111111",
+    "status": "SUCCESSFUL",
+    "status_url": "http://localhost:8000/genome-search/status/11111111-1111-1111-1111-111111111111/"
   }
 }
