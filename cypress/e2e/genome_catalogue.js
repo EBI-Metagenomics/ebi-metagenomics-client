@@ -147,9 +147,9 @@ describe('Genome catalogue page', () => {
         cy.get('h5').should('contain.text', 'LexicMap Results');
         cy.get('.mg-table tbody tr').should('have.length', 1);
         const rowData = [
-          null, 'MGYG000000001', 'human-gut-v2-0-2', 'Isolate',
+          null, 'MGYG000000001', 'contig_1:10-109', 'human-gut-v2-0-2', 'Isolate',
           'GCA-900066495 sp902362365', '99', '95', '200', '1e-20',
-          'contig_1:10-109', '+',
+          '+',
         ];
         cy.get('.mg-table tbody tr:nth-child(1) td').each(($el, idx) => {
           if (rowData[idx]) {

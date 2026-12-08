@@ -14,6 +14,7 @@ import axios from 'axios';
 import UserContext from 'pages/Login/UserContext';
 import { GenomeApiResponse } from '@/interfaces';
 import { fetchFastaPreview } from '@/utils/fasta';
+import { publicImageUrl } from '@/utils/assets';
 import { findGenomeFasta } from 'components/Genomes/ContigViewer/downloads';
 import LexicMapResults from './Results';
 import './style.css';
@@ -22,6 +23,7 @@ const IDENTITY_DEFAULT = '70';
 const COVERAGE_DEFAULT = '70';
 const MAX_BASES = 100_000;
 const MIN_BASES = 50;
+const LexicMapLogo = publicImageUrl('lexicmap_logo.svg');
 
 type LexicMapProps = {
   catalogueName?: string;
@@ -179,7 +181,13 @@ const LexicMapSearch: React.FC<LexicMapProps> = ({
                 <a href="https://bioinf.shenwei.me/LexicMap/">LexicMap</a>.
               </span>
             </div>
-            <div className="vf-flag__media" />
+            <div className="vf-flag__media">
+              <img
+                src={LexicMapLogo}
+                style={{ height: '32px' }}
+                alt="LexicMap logo"
+              />
+            </div>
           </div>
         </div>
       </div>

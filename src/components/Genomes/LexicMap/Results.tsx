@@ -66,6 +66,24 @@ const Results: React.FC<ResultsProps> = ({
       ),
     },
     {
+      header: 'Genome location',
+      accessorKey: 'lexicmap.locus',
+      cell: ({ cell }) => (
+        <Link
+          to={{
+            pathname: `/genomes/${cell.row.original.lexicmap.genome}`,
+            search: new URLSearchParams({
+              catalogue: cell.row.original.mgnify.catalogue_id,
+              genomeBrowserLocation: cell.getValue(),
+            }).toString(),
+            hash: '#genome-browser',
+          }}
+        >
+          {cell.getValue()}
+        </Link>
+      ),
+    },
+    {
       id: 'catalogue',
       header: 'Catalogue',
       accessorFn: (genome) => last(split(genome.mgnify.catalogue_id, '/')),
@@ -112,24 +130,6 @@ const Results: React.FC<ResultsProps> = ({
     {
       header: 'E-value',
       accessorKey: 'lexicmap.evalue',
-    },
-    {
-      header: 'Genome location',
-      accessorKey: 'lexicmap.locus',
-      cell: ({ cell }) => (
-        <Link
-          to={{
-            pathname: `/genomes/${cell.row.original.lexicmap.genome}`,
-            search: new URLSearchParams({
-              catalogue: cell.row.original.mgnify.catalogue_id,
-              genomeBrowserLocation: cell.getValue(),
-            }).toString(),
-            hash: '#genome-browser',
-          }}
-        >
-          {cell.getValue()}
-        </Link>
-      ),
     },
     {
       header: 'Strand',

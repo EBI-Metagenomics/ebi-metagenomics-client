@@ -1,5 +1,5 @@
 dist/
-node_modules/
+node_modules
 
 # Cypress files
 cypress/videos/
@@ -37,3 +37,6 @@ config.private.json
 /playwright/.cache/
 /playwright/.auth/
 screenshots
+
+# Local agent files
+.mi/

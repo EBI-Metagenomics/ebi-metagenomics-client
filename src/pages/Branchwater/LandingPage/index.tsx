@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 
 const SourmashLogo = publicImageUrl('sourmash_logo.png');
 const BranchwaterLogo = publicImageUrl('branchwater_logo.png');
+const LexicMapLogo = publicImageUrl('lexicmap_logo.svg');
 
 const LandingPage: React.FC = () => {
   return (
@@ -53,16 +54,17 @@ const LandingPage: React.FC = () => {
           text={
             <>
               Search INSDC metagenomes with genomic sequences (powered by{' '}
-              <img
-                src={BranchwaterLogo}
-                alt="Branchwater logo"
-                className="bw-card__logo"
-              />{' '}
               <a
+                className="bw-card__service"
                 href="https://github.com/sourmash-bio/branchwater"
                 target="_blank"
                 rel="noreferrer"
               >
+                <img
+                  src={BranchwaterLogo}
+                  alt="Branchwater logo"
+                  className="bw-card__logo"
+                />{' '}
                 Branchwater
               </a>
               )
@@ -77,16 +79,17 @@ const LandingPage: React.FC = () => {
           text={
             <>
               Search MGnify genome catalogues with genomic sequences (powered by{' '}
-              <img
-                src={SourmashLogo}
-                alt="Sourmash logo"
-                className="bw-card__logo"
-              />{' '}
               <a
+                className="bw-card__service"
                 href="https://sourmash.readthedocs.io/en/latest/"
                 target="_blank"
                 rel="noreferrer"
               >
+                <img
+                  src={SourmashLogo}
+                  alt="Sourmash logo"
+                  className="bw-card__logo"
+                />{' '}
                 sourmash
               </a>
               )
@@ -103,10 +106,16 @@ const LandingPage: React.FC = () => {
               Search MGnify genome catalogues with short DNA sequences (powered
               by{' '}
               <a
+                className="bw-card__service"
                 href="https://bioinf.shenwei.me/LexicMap/"
                 target="_blank"
                 rel="noreferrer"
               >
+                <img
+                  src={LexicMapLogo}
+                  alt="LexicMap logo"
+                  className="bw-card__logo"
+                />{' '}
                 LexicMap
               </a>
               )
