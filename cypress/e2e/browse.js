@@ -97,6 +97,35 @@ describe('Browse page', function() {
             cy.location('search').should('contain', 'search=Space');
         });
 
+        it('Should filter studies by analysis type and exact pipeline version', function() {
+            cy.intercept('GET', '**/studies/**', (request) => {
+                const { experiment_type, has_analyses_from_pipeline } = request.query;
+                if (experiment_type === 'AMPLI' && has_analyses_from_pipeline === 'V6.1') {
+                    request.alias = 'studiesAmpliconV61';
+                } else if (experiment_type === 'AMPLI') {
+                    request.alias = 'studiesAmplicon';
+                } else if (has_analyses_from_pipeline === 'V6.1') {
+                    request.alias = 'studiesV61';
+                }
+            });
+            cy.get('#study-experiment-type').select('AMPLI');
+            cy.wait('@studiesAmplicon');
+            cy.get('#study-pipeline-version').select('V6.1');
+            cy.wait('@studiesAmpliconV61').then(({ request }) => {
+                expect(request.query.experiment_type).to.eq('AMPLI');
+                expect(request.query.has_analyses_from_pipeline).to.eq('V6.1');
+                expect(request.query.page).to.eq('1');
+            });
+            cy.reload();
+            cy.get('#study-experiment-type').should('have.value', 'AMPLI');
+            cy.get('#study-pipeline-version').should('have.value', 'V6.1');
+            cy.get('#study-experiment-type').select('');
+            cy.wait('@studiesV61').then(({ request }) => {
+                expect(request.query).not.to.have.property('experiment_type');
+                expect(request.query.has_analyses_from_pipeline).to.eq('V6.1');
+            });
+        });
+
         it('Should respond to biome filtering', function() {
             cy.get('#biome-select').click();
             cy.contains('All Engineered').click();

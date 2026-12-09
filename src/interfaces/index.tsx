@@ -131,6 +131,12 @@ export interface Assembly extends EnaDerivedObject {
 export type AssemblyList = PaginatedList<Assembly>;
 
 export interface Study extends EnaDerivedObject {
+  features: {
+    has_prev6_analyses: boolean;
+    has_v6_analyses: boolean;
+    experiment_types: string[];
+    pipeline_versions: string[];
+  };
   title: string;
   biome: Biome;
   updated_at: string;
