@@ -11,9 +11,11 @@ import {
 import useSharedQueryParamState from '@/hooks/queryParamState/useQueryParamState';
 import useBiomes from 'hooks/data/useBiomes';
 import { Biome, BiomeList } from '@/interfaces';
+import 'styles/filters.css';
 import UserContext from 'pages/Login/UserContext';
 
 const BIOMES_PAGE_SIZE = 100;
+const includeAllLineages = () => true;
 
 type BiomeSelectorProps = {
   onSelect: (lineage: string) => void;
@@ -41,7 +43,7 @@ const OptionLabel: React.FC<OptionProps> = ({ value, label }) => (
 
 const BiomeSelector: React.FC<BiomeSelectorProps> = ({
   onSelect,
-  lineageFilter = () => true,
+  lineageFilter = includeAllLineages,
 }) => {
   const { config } = useContext(UserContext);
   const { data: firstPage, loading: firstPageLoading } = useBiomes({
@@ -87,14 +89,12 @@ const BiomeSelector: React.FC<BiomeSelectorProps> = ({
   }, [firstPage, config.api_v2]);
 
   const loading = firstPageLoading || paginatingRemaining;
-  const biomes = allBiomes ? { items: allBiomes } : null;
   const [biomeQP, setBiomeQP] = useSharedQueryParamState<string>('biome');
-  const [value, setValue] = useState<OptionProps | null>();
   const options = React.useMemo(() => {
     if (loading) {
       return [{ label: 'Loading...', value: 'root' }];
     }
-    const filteredBiomes = filter(biomes?.items ?? [], (biome) =>
+    const filteredBiomes = filter(allBiomes ?? [], (biome) =>
       lineageFilter(biome.lineage as string)
     );
     const groupedLineages = groupBy(filteredBiomes, (biome) =>
@@ -112,30 +112,30 @@ const BiomeSelector: React.FC<BiomeSelectorProps> = ({
             `,
       })),
     }));
-  }, [biomes, loading, lineageFilter]);
+  }, [allBiomes, loading, lineageFilter]);
 
-  useEffect(() => {
-    if (biomeQP && options?.length && !loading && !value) {
-      const optionForQueryParam = find(flatMap(options, 'options'), (o) => {
-        return o.value.id === biomeQP;
-      });
-      setValue(optionForQueryParam);
-    }
-  }, [options, loading, biomeQP, value]);
+  const value = loading
+    ? null
+    : find(flatMap(options, 'options'), (option) =>
+        typeof option.value === 'string'
+          ? option.value === biomeQP
+          : option.value.lineage === biomeQP
+      ) || null;
 
   return (
-    <div style={{ flexGrow: 1, maxWidth: '320px' }}>
-      <label className="vf-form__label" htmlFor="biome-select">
-        Filter biome
-      </label>
+    <fieldset className="vf-form__fieldset mg-filter-field mg-biome-filter">
+      <legend className="vf-form__legend">Biome</legend>
       <Select
+        classNamePrefix="mg-select"
         theme={reactSelectTheme}
         styles={reactSelectStyles}
-        placeholder="Filter by biome"
+        placeholder="All biomes"
         value={value}
         onChange={(option, action) => {
-          if (action.action === 'select-option') {
-            setValue(option);
+          if (action.action === 'clear') {
+            onSelect('');
+            setBiomeQP('');
+          } else if (action.action === 'select-option') {
             if (!option) return;
             const biomeId =
               typeof option.value === 'string'
@@ -146,13 +146,15 @@ const BiomeSelector: React.FC<BiomeSelectorProps> = ({
           }
         }}
         formatOptionLabel={(option) => <OptionLabel {...option} />}
+        aria-label="Biome"
+        isClearable
         isLoading={loading}
         isSearchable
         name="biome"
         inputId="biome-select"
         options={options}
       />
-    </div>
+    </fieldset>
   );
 };
 

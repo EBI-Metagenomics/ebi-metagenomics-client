@@ -151,10 +151,6 @@
 }
 
 @media (max-width: 760px) {
-  .mg-catalogues-table {
-    display: none;
-  }
-
   .mg-catalogue-cards {
     display: grid;
     gap: 1rem;

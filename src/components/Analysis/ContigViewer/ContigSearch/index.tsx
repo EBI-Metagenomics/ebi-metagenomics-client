@@ -803,15 +803,9 @@ const ContigSearch: React.FC<{
           cols={contigsColumns}
           data={contigsTableData as PaginatedList<Contig>}
           expectedPageSize={PAGESIZE}
-          Title={
-            <div style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-              {entityLabel === 'genome' ? 'Genome' : 'Assembly'} Contigs (
-              {contigsTableData.count})
-              <p className={'vf-text-body vf-text-body--4'}>
-                Click a Contig ID to browse it above
-              </p>
-            </div>
-          }
+          Title={`${entityLabel === 'genome' ? 'Genome' : 'Assembly'} Contigs`}
+          count={contigsTableData.count}
+          description="Click a Contig ID to browse it above"
           className="mg-contigs-table"
           isStale={isStale}
           loading={isStale || !isIndexed}

@@ -71,7 +71,7 @@ describe('Genome catalogue page', () => {
         }).as('searchGenomes');
       });
 
-      cy.get('#searchitem').type('MGYG000000001');
+      cy.get('aside input[aria-label="Text search"]').type('MGYG000000001');
       cy.wait('@searchGenomes');
       cy.get('.mg-table tbody tr').should('have.length', 1);
     });

@@ -253,12 +253,14 @@ const ContigsTable: React.FC = () => {
         cols={contigsColumns}
         data={data}
         showPagination={false}
-        Title={<>Assembly Contigs ({(data as any).meta.pagination.count})</>} // TODO
+        Title="Assembly Contigs"
+        count={(data as any).meta.pagination.count}
         initialPage={0}
         className="mg-contigs-table"
+        horizontalScroll
+        toolbarOutsideTable
         namespace="contigs_"
         isStale={loading || loadingCrates || loadingOfflineCrate}
-        showTextFilter
       />
       <CursorPagination
         paginationLinks={(data as any).links} // TODO

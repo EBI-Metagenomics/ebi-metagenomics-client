@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 
 import EMGTable from 'components/UI/EMGTable';
@@ -11,18 +11,27 @@ import { SharedTextQueryParam } from 'hooks/queryParamState/QueryParamStore/Quer
 import FetchError from 'components/UI/FetchError';
 import { Study } from '@/interfaces';
 
-const { usePage, useSearch, useOrder, useBiome, withQueryParamProvider } =
-  createSharedQueryParamContextForTable('', {
-    biome: SharedTextQueryParam(''),
-  });
+const {
+  usePage,
+  useSearch,
+  useOrder,
+  useBiome,
+  useExperimentType,
+  usePipelineVersion,
+  withQueryParamProvider,
+} = createSharedQueryParamContextForTable('', {
+  biome: SharedTextQueryParam(''),
+  experimentType: SharedTextQueryParam(''),
+  pipelineVersion: SharedTextQueryParam(''),
+});
 
 const BrowseStudies: React.FC = () => {
   const [page, setPage] = usePage<number>();
   const [order] = useOrder<string>();
   const [biome] = useBiome<string>();
   const [search] = useSearch<string>();
-
-  const [hasData, setHasData] = useState(false);
+  const [experimentType, setExperimentType] = useExperimentType<string>();
+  const [pipelineVersion, setPipelineVersion] = usePipelineVersion<string>();
 
   const {
     data: studiesList,
@@ -34,6 +43,8 @@ const BrowseStudies: React.FC = () => {
     order,
     biome_lineage: biome,
     search,
+    experiment_type: experimentType,
+    has_analyses_from_pipeline: pipelineVersion,
   });
 
   const columns = React.useMemo(
@@ -75,37 +86,92 @@ const BrowseStudies: React.FC = () => {
     []
   );
 
-  useEffect(() => {
-    setHasData(!!studiesList);
-  }, [studiesList]);
-
   if (!studiesList && loading) return <Loading />;
   if (error) return <FetchError error={error} />;
   return (
-    <section className="mg-browse-section">
-      <div>
-        <BiomeSelector
-          onSelect={async () => {
-            await setHasData(false);
-            setPage(1);
-            await studiesList;
-            setHasData(true);
-          }}
-        />
-      </div>
-      <div style={{ height: '2rem' }} />
-      {hasData && (
-        <EMGTable<Study>
-          cols={columns}
-          data={studiesList ?? []}
-          Title={`Studies (${studiesList?.count})`}
-          initialPage={(page as number) - 1}
-          sortable
-          loading={loading}
-          onDownloadRequested={download}
-          showTextFilter
-        />
-      )}
+    <section className="mg-browse-section mg-browse-studies">
+      <EMGTable<Study>
+        cols={columns}
+        data={studiesList ?? []}
+        Title="Studies"
+        count={studiesList?.count ?? 0}
+        initialPage={(page as number) - 1}
+        horizontalScroll
+        toolbarOutsideTable
+        sortable
+        loading={loading}
+        onDownloadRequested={download}
+        showTextFilter
+        filterLabel="Study filters"
+        filters={
+          <>
+            <BiomeSelector onSelect={() => setPage(1)} />
+            <fieldset className="vf-form__fieldset mg-filter-field">
+              <legend className="vf-form__legend">
+                Analysis experiment type
+              </legend>
+              <select
+                className="vf-form__select"
+                id="study-experiment-type"
+                aria-label="Analysis experiment type"
+                value={experimentType}
+                onChange={(event) => {
+                  setExperimentType(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All experiment types</option>
+                {[
+                  ['AMPLI', 'Amplicon'],
+                  ['ASSEM', 'Assembly'],
+                  ['HYASS', 'Hybrid assembly'],
+                  ['LRASS', 'Long-read assembly'],
+                  ['METAG', 'Metagenomic'],
+                  ['METAT', 'Metatranscriptomic'],
+                  ['METAB', 'Metabarcoding'],
+                  ['UNKNO', 'Unknown'],
+                ].map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </fieldset>
+            <fieldset className="vf-form__fieldset mg-filter-field">
+              <legend className="vf-form__legend">
+                Analysis pipeline version
+              </legend>
+              <select
+                className="vf-form__select"
+                id="study-pipeline-version"
+                aria-label="Analysis pipeline version"
+                value={pipelineVersion}
+                onChange={(event) => {
+                  setPipelineVersion(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All pipeline versions</option>
+                {[
+                  'V1',
+                  'V2',
+                  'V3',
+                  'V4',
+                  'V4.1',
+                  'V5',
+                  'V6',
+                  'V6.1',
+                  'V6.2',
+                ].map((version) => (
+                  <option key={version} value={version}>
+                    {version}
+                  </option>
+                ))}
+              </select>
+            </fieldset>
+          </>
+        }
+      />
     </section>
   );
 };

@@ -15,3 +15,46 @@
 .mg-switch-and-slider > *:last-child {
   flex-grow: 2;
 }
+
+.mg-filter-field.vf-form__fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mg-filter-field .vf-form__legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: #373a36;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mg-filter-field .vf-form__input,
+.mg-filter-field .vf-form__select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  border: 2px solid #707372;
+  border-radius: 0;
+  background-color: #fff;
+  color: #373a36;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.mg-filter-field .vf-form__input:focus,
+.mg-filter-field .vf-form__select:focus {
+  outline: 2px solid #3b6fb6;
+  outline-offset: 2px;
+}
+
+.mg-filter-field .vf-form__input {
+  padding: 0.5rem;
+}
+
+.mg-filter-field .vf-form__select {
+  padding: 0.5rem 2.5rem 0.5rem 0.5rem;
+}

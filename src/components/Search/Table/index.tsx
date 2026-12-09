@@ -203,12 +203,8 @@ const SearchTable: React.FC = () => {
     <EMGTable
       cols={columns.filter(({ id }) => selectedColumns?.[pathname]?.[id])}
       data={fomattedData}
-      Title={
-        <div>
-          {dataFor?.[pathname]?.label || ''}{' '}
-          <span className="mg-number">{data.hitCount}</span>
-        </div>
-      }
+      Title={dataFor?.[pathname]?.label || ''}
+      count={Number(data.hitCount)}
       ExtraBarComponent={
         <>
           <Tooltip content="Show/Hide Columns">

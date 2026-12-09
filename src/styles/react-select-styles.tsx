@@ -25,20 +25,38 @@ export const reactSelectTheme = (theme) => ({
 });
 
 export const reactSelectStyles = {
+  container: (provided) => ({
+    ...provided,
+    width: '100%',
+    minWidth: 0,
+    fontSize: '1.1875rem',
+    lineHeight: 1.5,
+  }),
   control: (provided, state) => ({
     ...provided,
-    border: state.isFocused
-      ? '2px solid var(--vf-color--grey--dark)'
-      : '2px solid var(--vf-color--grey)',
-    boxShadow: state.isFocused
-      ? '0 0 0 .0625rem var(--vf-color--grey--dark)'
-      : 'unset',
-    '&:hover': {
-      border: '2px solid var(--vf-color--grey--dark)',
-      boxShadow: '0 0 0 .0625rem var(--vf-color--grey--dark)',
-    },
-    color: state.isFocused
-      ? 'var(--vf-color--grey--dark)'
-      : 'var(--vf-color--grey)',
+    minHeight: '3rem',
+    border: '2px solid #707372',
+    borderRadius: 0,
+    backgroundColor: state.isDisabled ? '#f3f3f3' : '#fff',
+    boxShadow: 'none',
+    outline: state.isFocused ? '2px solid #3b6fb6' : 'none',
+    outlineOffset: '2px',
+    color: '#373a36',
+    '&:hover': { borderColor: '#373a36' },
   }),
+  valueContainer: (provided) => ({
+    ...provided,
+    padding: '0.375rem 0.5rem',
+  }),
+  input: (provided) => ({
+    ...provided,
+    margin: 0,
+    padding: 0,
+    color: '#373a36',
+  }),
+  singleValue: (provided) => ({ ...provided, margin: 0, color: '#373a36' }),
+  placeholder: (provided) => ({ ...provided, margin: 0, color: '#707372' }),
+  indicatorSeparator: () => ({ display: 'none' }),
+  dropdownIndicator: (provided) => ({ ...provided, color: '#707372' }),
+  menu: (provided) => ({ ...provided, borderRadius: 0, zIndex: 2 }),
 };

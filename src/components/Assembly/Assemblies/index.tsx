@@ -110,12 +110,8 @@ const AssociatedAssemblies: React.FC<AssociatedAssembliesProps> = ({
     <EMGTable
       cols={columns}
       data={data.items as unknown as MGnifyResponseList}
-      Title={
-        <div>
-          Assemblies
-          <span className="mg-number">{data.count || 0}</span>
-        </div>
-      }
+      Title="Assemblies"
+      count={data.count || 0}
       initialPage={(assemblyPage as number) - 1}
       initialPageSize={initialPageSize}
       className="mg-assembly-table"

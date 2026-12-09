@@ -88,7 +88,8 @@ const GenomesTextSearch: React.FC = () => {
       <EMGTable
         cols={columns}
         data={genomesList as PaginatedList}
-        Title={`Genomes (${genomesList.count})`}
+        Title="Genomes"
+        count={genomesList.count}
         initialPage={(page as number) - 1}
         expectedPageSize={pageSize as number}
         sortable

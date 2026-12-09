@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 
 import EMGTable from 'components/UI/EMGTable';
@@ -21,7 +21,6 @@ const BrowseSamples: React.FC = () => {
   const [biome] = useBiome<string>();
   const [search] = useSearch<string>();
 
-  const [hasData, setHasData] = useState(false);
   const {
     data: samplesList,
     loading,
@@ -79,39 +78,26 @@ const BrowseSamples: React.FC = () => {
     []
   );
 
-  useEffect(() => {
-    setHasData(!!samplesList);
-  }, [samplesList]);
-  if (!samplesList && loading) return <Loading />;
-
   if (!samplesList && loading) return <Loading />;
   if (error) return <FetchError error={error} />;
 
   return (
     <section className="mg-browse-section">
-      <div>
-        <BiomeSelector
-          onSelect={async () => {
-            await setHasData(false);
-            setPage(1);
-            await samplesList;
-            setHasData(true);
-          }}
-        />
-      </div>
-      <div style={{ height: '2rem' }} />
-      {hasData && (
-        <EMGTable
-          cols={columns}
-          data={samplesList ?? []}
-          Title={`Samples (${samplesList?.count})`}
-          initialPage={(page as number) - 1}
-          sortable
-          loading={loading}
-          showTextFilter
-          onDownloadRequested={download}
-        />
-      )}
+      <EMGTable
+        cols={columns}
+        data={samplesList ?? []}
+        Title="Samples"
+        count={samplesList?.count ?? 0}
+        initialPage={(page as number) - 1}
+        sortable
+        loading={loading}
+        showTextFilter
+        filterLabel="Sample filters"
+        filters={<BiomeSelector onSelect={() => setPage(1)} />}
+        horizontalScroll
+        toolbarOutsideTable
+        onDownloadRequested={download}
+      />
     </section>
   );
 };
