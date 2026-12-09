@@ -73,6 +73,18 @@
         "githubs": ["https://github.com/EBI-Metagenomics/amplicon-analysis-pipeline/releases/tag/v6.0.8"],
         "workflowHubs": ["https://workflowhub.eu/projects/9#workflows"],
         "docs": ["https://docs.mgnify.org/"]
+      },
+      "assembly": {
+        "githubs": [
+          "https://github.com/EBI-Metagenomics/assembly-analysis-pipeline",
+          "https://github.com/EBI-Metagenomics/emg-viral-pipeline",
+          "https://github.com/ebi-metagenomics/mobilome-annotation-pipeline/"
+        ],
+        "workflowHubs": [
+          "https://workflowhub.eu/workflows/27",
+          "https://workflowhub.eu/workflows/452"
+        ],
+        "docs": ["https://docs.mgnify.org/"]
       }
     },
     "default": {
