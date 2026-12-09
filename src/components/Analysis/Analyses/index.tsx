@@ -134,12 +134,8 @@ const AnalysesTable: React.FC<AssociatedAnaysesProps> = ({ rootEndpoint }) => {
       sortable={true}
       cols={columns}
       data={data as AnalysisList}
-      Title={
-        <div>
-          Analyses
-          <span className="mg-number">{data.count || 0}</span>
-        </div>
-      }
+      Title="Analyses"
+      count={data.count || 0}
       initialPage={(analysesPage as number) - 1}
       initialPageSize={expectedPageSize}
       className="mg-anlyses-table"

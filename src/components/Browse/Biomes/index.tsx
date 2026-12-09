@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 import EMGTable from 'components/UI/EMGTable';
+import TextInputDebounced from 'components/UI/TextInputDebounced';
 import { ColumnDef as Column } from '@tanstack/react-table';
 import { getBiomeIcon } from '@/utils/biomes';
 import Loading from 'components/UI/Loading';
@@ -94,34 +95,23 @@ const BrowseBiomes: React.FC = () => {
 
   return (
     <section className="mg-browse-section">
-      {search && (
-        <div className="vf-banner vf-banner--alert">
-          <div className="vf-sidebar vf-sidebar--end">
-            <div className="vf-sidebar__inner">
-              <div>
-                <p style={{ textAlign: 'right' }}>
-                  Showing sub-lineages of <strong>{search}</strong>
-                </p>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  className="vf-button vf-button--sm vf-button--tertiary mg-button"
-                  onClick={() => setSearch('')}
-                >
-                  Show all
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
       {hasData && (
         <EMGTable<Biome>
           cols={columns}
+          filterLabel="Biome filters"
+          filters={
+            <TextInputDebounced
+              namespace="biomes"
+              label="Biome lineage"
+              placeholder="e.g. root:host-associated"
+            />
+          }
+          horizontalScroll
+          toolbarOutsideTable
           namespace={'biomes'}
           data={biomesList ?? []}
-          Title={`Biomes (${biomesList?.count})`}
+          Title="Biomes"
+          count={biomesList?.count ?? 0}
           initialPage={(page as number) - 1}
           expectedPageSize={pageSize}
           sortable

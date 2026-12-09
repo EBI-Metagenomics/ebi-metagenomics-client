@@ -93,12 +93,8 @@ const ExtraAnnotations: React.FC<ExtraAnnotationsProps> = ({ namespace }) => {
 
   return (
     <EMGTable
-      Title={
-        <div>
-          Downloads
-          <span className="mg-number">{data.meta?.pagination?.count || 1}</span>
-        </div>
-      }
+      Title="Downloads"
+      count={data.meta?.pagination?.count || 1}
       cols={columns}
       data={data as MGnifyResponseList}
       initialPage={(annotationsPage as number) - 1}

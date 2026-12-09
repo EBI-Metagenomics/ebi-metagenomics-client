@@ -21,6 +21,8 @@ import igv from 'igv/dist/igv.esm';
 import { Browser } from 'igv';
 
 import ContigsTable from 'components/Analysis/ContigViewer/Table';
+import TableFilterLayout from 'components/UI/TableFilterLayout';
+import TextInputDebounced from 'components/UI/TextInputDebounced';
 import ContigsQueryContext from 'components/Analysis/ContigViewer/ContigsQueryContext';
 import { find } from 'lodash-es';
 import ReactDOMServer from 'react-dom/server';
@@ -347,19 +349,24 @@ const ContigsViewer: React.FC = () => {
             </details>
           </div>
         </section>
-        <section className="vf-grid mg-contigs-list">
-          <div className="vf-stack vf-stack--800">
-            <ContigLengthFilter />
-            <ContigTextFilter title="COG Category" placeholder="C" />
-            <ContigTextFilter title="KEGG Ortholog" placeholder="K00161" />
-            <ContigTextFilter title="GO Term" placeholder="GO:1901575" />
-            <ContigTextFilter title="Pfam" placeholder="PF02086" />
-            <ContigTextFilter title="InterPro" placeholder="IPR015200" />
-            <ContigTextFilter title="antiSMASH" placeholder="terpene" />
-            <ContigAnnotationTypeFilter />
-          </div>
+        <TableFilterLayout
+          label="Contig filters"
+          filters={
+            <>
+              <TextInputDebounced namespace="contigs_" />
+              <ContigLengthFilter />
+              <ContigTextFilter title="COG Category" placeholder="C" />
+              <ContigTextFilter title="KEGG Ortholog" placeholder="K00161" />
+              <ContigTextFilter title="GO Term" placeholder="GO:1901575" />
+              <ContigTextFilter title="Pfam" placeholder="PF02086" />
+              <ContigTextFilter title="InterPro" placeholder="IPR015200" />
+              <ContigTextFilter title="antiSMASH" placeholder="terpene" />
+              <ContigAnnotationTypeFilter />
+            </>
+          }
+        >
           <ContigsTable />
-        </section>
+        </TableFilterLayout>
       </ContigsQueryContext.Provider>
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 
 import EMGTable from 'components/UI/EMGTable';
@@ -11,18 +11,21 @@ import { SharedTextQueryParam } from 'hooks/queryParamState/QueryParamStore/Quer
 import FetchError from 'components/UI/FetchError';
 import { Study } from '@/interfaces';
 
-const { usePage, useSearch, useOrder, useBiome, withQueryParamProvider } =
-  createSharedQueryParamContextForTable('', {
-    biome: SharedTextQueryParam(''),
-  });
+const {
+  usePage,
+  useSearch,
+  useOrder,
+  useBiome,
+  withQueryParamProvider,
+} = createSharedQueryParamContextForTable('', {
+  biome: SharedTextQueryParam(''),
+});
 
 const BrowseStudies: React.FC = () => {
   const [page, setPage] = usePage<number>();
   const [order] = useOrder<string>();
   const [biome] = useBiome<string>();
   const [search] = useSearch<string>();
-
-  const [hasData, setHasData] = useState(false);
 
   const {
     data: studiesList,
@@ -75,37 +78,29 @@ const BrowseStudies: React.FC = () => {
     []
   );
 
-  useEffect(() => {
-    setHasData(!!studiesList);
-  }, [studiesList]);
-
   if (!studiesList && loading) return <Loading />;
   if (error) return <FetchError error={error} />;
   return (
-    <section className="mg-browse-section">
-      <div>
-        <BiomeSelector
-          onSelect={async () => {
-            await setHasData(false);
-            setPage(1);
-            await studiesList;
-            setHasData(true);
-          }}
-        />
-      </div>
-      <div style={{ height: '2rem' }} />
-      {hasData && (
-        <EMGTable<Study>
-          cols={columns}
-          data={studiesList ?? []}
-          Title={`Studies (${studiesList?.count})`}
-          initialPage={(page as number) - 1}
-          sortable
-          loading={loading}
-          onDownloadRequested={download}
-          showTextFilter
-        />
-      )}
+    <section className="mg-browse-section mg-browse-studies">
+      <EMGTable<Study>
+        cols={columns}
+        data={studiesList ?? []}
+        Title="Studies"
+        count={studiesList?.count ?? 0}
+        initialPage={(page as number) - 1}
+        horizontalScroll
+        toolbarOutsideTable
+        sortable
+        loading={loading}
+        onDownloadRequested={download}
+        showTextFilter
+        filterLabel="Study filters"
+        filters={
+          <>
+            <BiomeSelector onSelect={() => setPage(1)} />
+          </>
+        }
+      />
     </section>
   );
 };

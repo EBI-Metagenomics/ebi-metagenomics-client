@@ -1,6 +1,7 @@
 import React, {
   MouseEventHandler,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -19,6 +20,7 @@ import {
 } from '@tanstack/react-table';
 import Loading from 'components/UI/Loading';
 import TextInputDebounced from 'components/UI/TextInputDebounced';
+import TableFilterLayout from 'components/UI/TableFilterLayout';
 import LoadingOverlay from 'components/UI/LoadingOverlay';
 import useQueryParamState from 'hooks/queryParamState/useQueryParamState';
 
@@ -119,9 +121,13 @@ type EMGTableProps<T extends object> = {
     | Record<string, unknown>[]
     | MGnifyResponse
     | Array<MGnifyDatum>;
-  Title?: React.ReactNode;
+  Title?: string;
+  count?: number;
+  description?: string;
   showPagination?: boolean;
   showTextFilter?: boolean;
+  filters?: React.ReactNode;
+  filterLabel?: string;
   initialPage?: number;
   expectedPageSize?: number;
   initialPageSize?: number; // legacy
@@ -146,12 +152,16 @@ const EMGTable = <T extends object>({
   cols,
   data,
   Title,
+  count,
+  description,
   initialPage = 0,
   expectedPageSize = 100,
   className = '',
   namespace = '',
   showPagination = true,
   showTextFilter = false,
+  filters,
+  filterLabel,
   sortable = false,
   loading = false,
   isStale = false,
@@ -162,10 +172,11 @@ const EMGTable = <T extends object>({
   onMouseLeaveRow = () => null,
   dataCy,
   clientSidePagination = false,
-  horizontalScroll = false,
+  horizontalScroll = showTextFilter || Boolean(filters),
   toolbarOutsideTable = false,
   emptyStateMessage = 'No matching data',
 }: EMGTableProps<T>) => {
+  const titleId = useId();
   const [page, setPage] = useQueryParamState<number>(
     camelCase(`${namespace} page`)
   );
@@ -289,16 +300,29 @@ const EMGTable = <T extends object>({
   const rowsToRender = table.getRowModel().rows;
   const hasToolbar =
     Title ||
-    showTextFilter ||
+    description ||
     downloadURL ||
     onDownloadRequested ||
     ExtraBarComponent;
 
   const toolbar = hasToolbar ? (
     <div className="mg-table-toolbar">
+      {Title && (
+        <div className="mg-table-heading">
+          <h3 id={titleId} className="vf-heading vf-heading--4 mg-table-title">
+            {Title}
+            {count !== undefined && (
+              <>
+                {' '}
+                (<span className="mg-number">{count}</span>)
+              </>
+            )}
+          </h3>
+          {description && <p className="mg-table-description">{description}</p>}
+        </div>
+      )}
       <div className="mg-table-toolbar__actions">
         {ExtraBarComponent}
-        {showTextFilter && <TextInputDebounced namespace={namespace} />}
         {downloadURL && (
           <a
             href={downloadURL}
@@ -319,12 +343,10 @@ const EMGTable = <T extends object>({
           </button>
         )}
       </div>
-      {Title}
     </div>
   ) : null;
 
-  if (loading && !isStale) return <Loading size="small" />;
-  return (
+  const content = (
     <section
       data-cy={dataCy}
       className={
@@ -335,6 +357,7 @@ const EMGTable = <T extends object>({
       <LoadingOverlay loading={loading && isStale}>
         <div className={horizontalScroll ? 'mg-table-scroll-x' : undefined}>
           <table
+            aria-labelledby={Title ? titleId : undefined}
             className={`vf-table--striped mg-table ${className}`}
             ref={tableRef}
           >
@@ -554,6 +577,21 @@ const EMGTable = <T extends object>({
         </section>
       )}
     </section>
+  );
+  const results = loading && !isStale ? <Loading size="small" /> : content;
+  if (!showTextFilter && !filters) return results;
+  return (
+    <TableFilterLayout
+      label={filterLabel}
+      filters={
+        <>
+          {showTextFilter && <TextInputDebounced namespace={namespace} />}
+          {filters}
+        </>
+      }
+    >
+      {results}
+    </TableFilterLayout>
   );
 };
 

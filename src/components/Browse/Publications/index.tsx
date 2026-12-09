@@ -87,7 +87,8 @@ const BrowsePublications: React.FC = () => {
         <EMGTable
           cols={columns}
           data={publicationsList ?? []}
-          Title={`Publications (${publicationsList?.count ?? 0})`}
+          Title="Publications"
+          count={publicationsList?.count ?? 0}
           initialPage={(page as number) - 1}
           sortable
           loading={loading}

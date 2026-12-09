@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import './style.css';
+import 'styles/filters.css';
 import useQueryParamState from '@/hooks/queryParamState/useQueryParamState';
 import { useDebounce } from 'react-use';
 import { camelCase } from 'lodash-es';
@@ -7,48 +7,48 @@ import { camelCase } from 'lodash-es';
 type TextInputDebouncedProps = {
   namespace: string;
   placeholder?: string;
+  label?: string;
 };
 const TextInputDebounced: React.FC<TextInputDebouncedProps> = ({
   namespace,
   placeholder = 'Enter your search terms',
+  label = 'Text search',
 }) => {
   const [searchParam, setSearchParam] = useQueryParamState<string>(
     camelCase(`${namespace} search`)
   );
+  const [, setPage] = useQueryParamState<number>(
+    camelCase(`${namespace} page`)
+  );
   const [value, setValue] = useState<string>(searchParam || '');
 
-  const [debouncedValue, setDebouncedValue] = React.useState('');
+  useEffect(() => {
+    setValue(searchParam || '');
+  }, [searchParam]);
 
   useDebounce(
     () => {
-      setDebouncedValue(value);
+      if (value === (searchParam || '')) return;
+      setSearchParam(value);
+      setPage(1);
     },
     300,
-    [value]
+    [value, searchParam]
   );
 
-  useEffect(() => {
-    setSearchParam(debouncedValue);
-  }, [debouncedValue]);
-
-  const handleOnChange = (event): void => {
-    const v = event.target.value;
-    setValue(v);
-  };
   return (
-    <div className="vf-form__item mg-textsearch">
-      <label className="vf-form__label vf-search__label" htmlFor="searchitem">
-        Filter
-      </label>
+    <fieldset className="vf-form__fieldset mg-filter-field mg-textsearch">
+      <legend className="vf-form__legend">{label}</legend>
       <input
         type="search"
         placeholder={placeholder}
-        id="searchitem"
+        id={`searchitem${namespace ? `-${namespace}` : ''}`}
+        aria-label={label}
         className="vf-form__input"
-        onChange={handleOnChange}
+        onChange={(event) => setValue(event.target.value)}
         value={value}
       />
-    </div>
+    </fieldset>
   );
 };
 

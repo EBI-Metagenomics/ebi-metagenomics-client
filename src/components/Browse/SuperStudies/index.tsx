@@ -58,7 +58,8 @@ const BrowseSuperStudies: React.FC = () => {
         <EMGTable
           cols={columns}
           data={data}
-          Title={`Super Studies (${data.count})`}
+          Title="Super Studies"
+          count={data.count}
           initialPage={page}
           sortable
           loading={loading}

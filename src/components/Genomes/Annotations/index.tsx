@@ -112,7 +112,8 @@ const GenomeAnnotationAnalysis = <T extends GenomeAnnotation>({
       <EMGTable
         cols={columns}
         data={pagedData}
-        Title={`All ${input.length} ${tableTitlePrefix}`}
+        Title={`All ${tableTitlePrefix}`}
+        count={input.length}
         loading={false}
         showPagination={input.length > expectedPageSize}
         namespace={tableNamespace}

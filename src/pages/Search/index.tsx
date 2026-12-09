@@ -8,6 +8,7 @@ import DepthFilter from 'components/Search/Filter/Depth';
 import Tabs from 'components/UI/Tabs';
 import TextSearch from 'components/Search/Filter/Text';
 import SearchTable from 'components/Search/Table';
+import TableFilterLayout from 'components/UI/TableFilterLayout';
 import useEBISearchData from 'hooks/data/useEBISearchData';
 import useSharedQueryParamState from 'hooks/queryParamState/useQueryParamState';
 import FieldMultipleTextQuery from 'components/Search/Filter/FieldMultipleTextQuery';
@@ -193,98 +194,102 @@ const SearchPageInner: React.FC = () => {
       <SearchQueryContext.Provider value={context}>
         <TextSearch />
         <Tabs tabs={tabs} preservedQueryParameters={['query']} />
-        <section className="vf-grid mg-grid-search vf-u-padding__top--400">
-          <div className="vf-stack vf-stack--800">
-            <Routes>
-              <Route
-                path="studies"
-                element={
-                  <>
-                    <HierarchyMultipleOptionFilter
-                      facetName="biome"
-                      header="Biome"
-                    />
-                    <MultipleOptionFilter
-                      facetName="centre_name"
-                      header="Centre Name"
-                      includeTextFilter
-                    />
-                  </>
-                }
-              />
-              <Route
-                path="analyses"
-                element={
-                  <>
-                    <TemperatureFilter />
-                    <DepthFilter />
-                    <HierarchyMultipleOptionFilter
-                      facetName="organism"
-                      header="Organism"
-                    />
-                    <HierarchyMultipleOptionFilter
-                      facetName="biome"
-                      header="Biome"
-                    />
-                    <MultipleOptionFilter
-                      facetName="pipeline_version"
-                      header="Pipeline version"
-                      sortFn={(a: unknown, b: unknown) =>
-                        Number((b as { value: unknown }).value) -
-                        Number((a as { value: unknown }).value)
-                      }
-                    />
-                    <MultipleOptionFilter
-                      facetName="experiment_type"
-                      header="Experiment type"
-                    />
-                    <MultipleOptionFilter
-                      facetName="sequencing_method"
-                      header="Sequencing method"
-                    />
-                    <MultipleOptionFilter
-                      facetName="location_name"
-                      header="Location name"
-                      includeTextFilter
-                    />
-                    <FieldMultipleTextQuery
-                      fieldName="GO"
-                      header="GO"
-                      example="E.g. GO:0003677"
-                      queryMatcher={/GO:\d+/g}
-                      queryMustInclude="GO:"
-                      explainer={
-                        <span>
-                          Annotations from the{' '}
-                          <a href="https://www.ebi.ac.uk/QuickGO/">
-                            Gene Ontology
-                          </a>
-                        </span>
-                      }
-                    />
-                    <FieldMultipleTextQuery
-                      fieldName="INTERPRO"
-                      header="InterPro"
-                      example="E.g. IPR013785"
-                      queryMatcher={/IPR\d+/g}
-                      queryMustInclude="IPR"
-                      explainer={
-                        <span>
-                          Annotations from{' '}
-                          <a href="https://www.ebi.ac.uk/interpro/entry/InterPro/">
-                            InterPro
-                          </a>
-                        </span>
-                      }
-                    />
-                  </>
-                }
-              />
-              <Route index element={<Navigate to="studies" replace />} />
-            </Routes>
-          </div>
+        <TableFilterLayout
+          label="Search filters"
+          filters={
+            <>
+              <Routes>
+                <Route
+                  path="studies"
+                  element={
+                    <>
+                      <HierarchyMultipleOptionFilter
+                        facetName="biome"
+                        header="Biome"
+                      />
+                      <MultipleOptionFilter
+                        facetName="centre_name"
+                        header="Centre Name"
+                        includeTextFilter
+                      />
+                    </>
+                  }
+                />
+                <Route
+                  path="analyses"
+                  element={
+                    <>
+                      <TemperatureFilter />
+                      <DepthFilter />
+                      <HierarchyMultipleOptionFilter
+                        facetName="organism"
+                        header="Organism"
+                      />
+                      <HierarchyMultipleOptionFilter
+                        facetName="biome"
+                        header="Biome"
+                      />
+                      <MultipleOptionFilter
+                        facetName="pipeline_version"
+                        header="Pipeline version"
+                        sortFn={(a: unknown, b: unknown) =>
+                          Number((b as { value: unknown }).value) -
+                          Number((a as { value: unknown }).value)
+                        }
+                      />
+                      <MultipleOptionFilter
+                        facetName="experiment_type"
+                        header="Experiment type"
+                      />
+                      <MultipleOptionFilter
+                        facetName="sequencing_method"
+                        header="Sequencing method"
+                      />
+                      <MultipleOptionFilter
+                        facetName="location_name"
+                        header="Location name"
+                        includeTextFilter
+                      />
+                      <FieldMultipleTextQuery
+                        fieldName="GO"
+                        header="GO"
+                        example="E.g. GO:0003677"
+                        queryMatcher={/GO:\d+/g}
+                        queryMustInclude="GO:"
+                        explainer={
+                          <span>
+                            Annotations from the{' '}
+                            <a href="https://www.ebi.ac.uk/QuickGO/">
+                              Gene Ontology
+                            </a>
+                          </span>
+                        }
+                      />
+                      <FieldMultipleTextQuery
+                        fieldName="INTERPRO"
+                        header="InterPro"
+                        example="E.g. IPR013785"
+                        queryMatcher={/IPR\d+/g}
+                        queryMustInclude="IPR"
+                        explainer={
+                          <span>
+                            Annotations from{' '}
+                            <a href="https://www.ebi.ac.uk/interpro/entry/InterPro/">
+                              InterPro
+                            </a>
+                          </span>
+                        }
+                      />
+                    </>
+                  }
+                />
+                <Route index element={<Navigate to="studies" replace />} />
+              </Routes>
+            </>
+          }
+        >
           <SearchTable />
-        </section>
+        </TableFilterLayout>
       </SearchQueryContext.Provider>
     </section>
   );
