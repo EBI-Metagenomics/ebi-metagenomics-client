@@ -7,7 +7,7 @@ import Loading from 'components/UI/Loading';
 import FetchError from 'components/UI/FetchError';
 import Tabs from 'components/UI/Tabs';
 import GenomesTable from 'components/Genomes/Table';
-import CobsSearch from 'components/Genomes/Cobs';
+import LexicMapSearch from 'components/Genomes/LexicMap';
 import SourmashSearch from 'components/Genomes/Sourmash';
 import RouteForHash from 'components/Nav/RouteForHash';
 import ArrowForLink from 'components/UI/ArrowForLink';
@@ -217,7 +217,7 @@ const GenomePage: React.FC = () => {
 
       <Tabs tabs={tabs} />
       <section className="vf-grid">
-        <div className="vf-stack vf-stack--200">
+        <div className="vf-stack vf-stack--200" style={{ minWidth: 0 }}>
           <RouteForHash hash="" isDefault>
             <GenomesTable />
           </RouteForHash>
@@ -228,7 +228,7 @@ const GenomePage: React.FC = () => {
             />
           </RouteForHash>
           <RouteForHash hash="#genome-search-tab">
-            <CobsSearch
+            <LexicMapSearch
               catalogueName={name as string}
               catalogueID={catalogue_id}
             />

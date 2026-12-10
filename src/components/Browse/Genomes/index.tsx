@@ -4,7 +4,7 @@ import CataloguesList from 'components/Browse/Genomes/CataloguesList';
 import TabsForQueryParameter from 'components/UI/TabsForQueryParameter';
 import { createSharedQueryParamContext } from '@/hooks/queryParamState/useQueryParamState';
 import GenomesTextSearch from 'components/Browse/Genomes/TextSearch';
-import CobsSearch from 'components/Genomes/Cobs';
+import LexicMapSearch from 'components/Genomes/LexicMap';
 import SourmashSearch from 'components/Genomes/Sourmash';
 import { MainPublicationForResource } from 'components/Publications';
 import { SharedTextQueryParam } from 'hooks/queryParamState/QueryParamStore/QueryParamContext';
@@ -50,7 +50,7 @@ const BrowseGenomes: React.FC = () => {
         <div style={{ height: '1rem' }} />
         {browseBy === 'biome' && <CataloguesList />}
         {browseBy === 'search-all' && <GenomesTextSearch />}
-        {browseBy === 'gene-search' && <CobsSearch />}
+        {browseBy === 'gene-search' && <LexicMapSearch />}
         {browseBy === 'mag-search' && <SourmashSearch />}
       </div>
       <hr className="vf-divider" />

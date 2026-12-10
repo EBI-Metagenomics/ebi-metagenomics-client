@@ -1,13 +1,11 @@
 import React from 'react';
-import CobsSearch from 'components/Genomes/Cobs';
+import LexicMapSearch from 'components/Genomes/LexicMap';
 
 const GeneSearch: React.FC = () => {
   return (
     <div>
       <h2>Short DNA sequence against MGnify catalogues</h2>
-      <p>
-        <CobsSearch />
-      </p>
+      <LexicMapSearch />
     </div>
   );
 };
