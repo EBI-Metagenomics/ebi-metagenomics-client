@@ -9,13 +9,14 @@ import KeyValueList from 'components/UI/KeyValueList';
 import AnnotationMetadata from 'components/Sample/AnnotationMetadata';
 import axios from 'axios';
 import marineRegionsEezData from '@/data/marine-regions-eez-data.json';
-import DisplayAbsInfo, {
+import {
   defaultEezMetadata,
   EezMetadata,
   Sov,
   SovereignsArray,
   EezInfo,
-} from 'utils/eezAbs';
+  DisplaySovereigntyInfo,
+} from 'utils/eez';
 import Breadcrumbs from 'components/Nav/Breadcrumbs';
 import useSampleDetail from 'hooks/data/useSampleDetail';
 import { flatMap, size, startCase } from 'lodash-es';
@@ -46,7 +47,7 @@ const SamplePage: React.FC = () => {
   if (error) return <FetchError error={error} />;
   if (!sampleData) return <Loading />;
 
-  const fetchSovereignsAbsInfo = (mrgId: number): SovereignsArray => {
+  const getSovereigns = (mrgId: number): SovereignsArray => {
     const matchingEez = marineRegionsEezData.find((eez) => eez.MRGID === mrgId);
 
     const sovereigns: SovereignsArray = [];
@@ -57,7 +58,6 @@ const SamplePage: React.FC = () => {
       if (!matchingEez[`SOVEREIGN${i}`]) break;
       const sovereign: Sov = {
         name: matchingEez[`SOVEREIGN${i}`],
-        absStatus: matchingEez[`SOVEREIGN${i}_ABS_STATUS`],
       };
       sovereigns.push(sovereign);
     }
@@ -72,14 +72,14 @@ const SamplePage: React.FC = () => {
     };
     if (!sampleData.biome?.lineage.includes('root:Environmental:Aquatic')) {
       eezMetadata.eezInfoText =
-        'The sample is from a biome for which MGnify does not currently report ABS requirements.';
+        'The sample is from a biome for which MGnify does not currently report EEZ information.';
       eezMetadata.eezBadgeColor = 'tertiary';
       setEezData(eezMetadata);
       return;
     }
     if (!sampleData?.metadata?.lat || !sampleData?.metadata?.lon) {
       eezMetadata.eezInfoText =
-        'This sample does not have coordinates, so no information concerning EEZ and ABS requirements can be provided at this point.';
+        'This sample does not have coordinates, so no EEZ information can be provided at this point.';
       eezMetadata.eezBadgeColor = 'tertiary';
       setEezData(eezMetadata);
       return;
@@ -92,11 +92,10 @@ const SamplePage: React.FC = () => {
         eezMetadata.eezInfoText = `${eezMetadata.eezInfoPrefix} ${response.data[0].preferredGazetteerName}`;
         eezMetadata.eezName = response.data[0].preferredGazetteerName;
         eezMetadata.eezBadgeColor = 'primary';
-        eezMetadata.sovereigns = fetchSovereignsAbsInfo(response.data[0].MRGID);
+        eezMetadata.sovereigns = getSovereigns(response.data[0].MRGID);
         eezMetadata.hasMultipleSovereigns =
           eezMetadata.sovereigns.filter((sovereign) => sovereign.name).length >
           1;
-        eezMetadata.qualifiesForAbsCheck = eezMetadata.sovereigns.length > 0;
         setEezData(eezMetadata);
         sampleData.mrgid = response.data[0].MRGID;
       })
@@ -173,9 +172,7 @@ const SamplePage: React.FC = () => {
           <div className="vf-box__text">
             <aside className="vf-article-meta-information">
               <EezInfo eezData={eezData} />
-              {eezData.qualifiesForAbsCheck && (
-                <DisplayAbsInfo eezData={eezData} />
-              )}
+              <DisplaySovereigntyInfo eezData={eezData} />
               <details className="vf-details">
                 <summary className="vf-details--summary">More info</summary>
                 The current system for determining the EEZ is based on
@@ -183,11 +180,7 @@ const SamplePage: React.FC = () => {
                 <a href="https://marineregions.org/gazetteer.php?p=webservices&type=rest#/getGazetteerRecordsByLatLong">
                   The Marine Regions getGazetteerRecordsByLatLong
                 </a>{' '}
-                APIs. The list of EEZ countries with an ABS and Digital Sequence
-                Information (DSI) obligations was obtained from ABSint on
-                November 2023. This information is only supposed to be guidance
-                and you are advised to independently verify your ABS
-                obligations.
+                APIs.
                 <br /> <br />
                 Exclusive Economic Zone (EEZ): The United Nations Convention on
                 the Law of the Sea (UNCLOS) defines an Exclusive Economic Zone
