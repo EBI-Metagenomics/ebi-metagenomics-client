@@ -66,7 +66,6 @@ const LatestStudies: React.FC = () => {
   const { data, loading, error } = useStudiesList({
     page: 1,
     order: '-updated_at',
-    has_analyses_from_pipeline: 'V6',
   });
   if (loading) return <Loading size="large" />;
   if (error) return <FetchError error={error} />;
@@ -87,14 +86,14 @@ const LatestStudies: React.FC = () => {
           }: {
             accession?: string;
             updated_at: string;
-            biome: { lineage: string };
+            biome: { lineage: string } | null;
             title: string;
           }) => (
             <LatestStudy
               key={accession as string}
               id={accession as string}
               name={title}
-              lineage={biome.lineage}
+              lineage={biome?.lineage}
               updatedAt={updated_at}
             />
           )
